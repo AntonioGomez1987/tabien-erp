@@ -64,3 +64,21 @@ Se crea `producto_repository.py` como única capa autorizada para acceder a los 
 - Desacoplamiento.
 - Mejor mantenibilidad.
 - Preparación para migrar a JSON o MySQL.
+
+## DA-005
+
+### Título
+
+Separar Cliente y Sede como modelos del dominio.
+
+### Decisión
+
+El registro de clientes se organiza en vista, controlador, servicio, modelos y
+repositorio. `Cliente` contiene una colección de `Sede`, porque cada cliente puede
+tener varias ubicaciones de entrega.
+
+### Compatibilidad
+
+El repositorio conserva diccionarios para el almacenamiento JSON. El módulo
+`clientes.py` adapta temporalmente los modelos a diccionarios para que las cuentas
+de cobro existentes puedan seguir seleccionando clientes y sedes.

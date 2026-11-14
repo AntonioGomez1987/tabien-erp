@@ -31,10 +31,11 @@ services/      Reglas del negocio (actualmente catálogo de productos)
 views/         Entrada y salida por consola
 ```
 
-El flujo de productos ya sigue estas capas. Los módulos de clientes, producción,
-inventario, cuentas de cobro, despachos y pendientes aún tienen lógica de consola y
-negocio mezclada en archivos de raíz; se migrarán uno por uno manteniendo el
-programa ejecutable entre etapas.
+Los flujos de productos y clientes ya siguen estas capas. Producción, inventario,
+cuentas de cobro, despachos y pendientes aún tienen lógica de consola y negocio
+mezclada en archivos de raíz; se migrarán uno por uno manteniendo el programa
+ejecutable entre etapas. `clientes.py` conserva adaptadores temporales para que
+cuentas de cobro siga funcionando mientras se migra.
 
 ## Persistencia actual
 

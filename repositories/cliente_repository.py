@@ -20,3 +20,12 @@ def buscar_por_id(id):
             return cliente
 
     return None
+
+def buscar_por_nit(nit):
+    nit_buscado = nit.strip().casefold()
+
+    for cliente in clientes:
+        if cliente["nit"].strip().casefold() == nit_buscado:
+            return cliente
+
+    return None
