@@ -1,47 +1,50 @@
-# Arquitectura de Tabien ERP
+# Arquitectura de TABien ERP
 
 ## Objetivo
 
-Separar los flujos de consola, las reglas del negocio, el acceso a datos y la
-persistencia para permitir que el almacenamiento evolucione sin rehacer los
-módulos de operación.
+Separar la interacción con la persona, las reglas del negocio y el acceso a datos.
+Así podremos cambiar la consola por una API o cambiar JSON por MySQL sin mezclar
+esos cambios con todas las reglas del ERP.
 
-## Arquitectura actual
+## Flujo de una acción
 
 ```text
-main.py
-  └── módulos de operación (productos, clientes, producción, cuentas, etc.)
-        └── repositories/
-              └── data/data.py (colecciones compartidas)
-                    └── data/storage.py (JSON en data/tabien.json)
+Vista de consola → Controlador → Servicio → Modelo y Repositorio → JSON
 ```
 
-Los datos se cargan al iniciar y se guardan cuando se crean registros o se
-actualizan existencias y pedidos pendientes. Si el archivo JSON no existe, el
-sistema inicia con el catálogo de productos de ejemplo y las demás colecciones
-vacías.
+- **Vista:** muestra información y recoge entradas. No decide reglas del negocio.
+- **Controlador:** recibe la acción de la vista y coordina la llamada al servicio.
+- **Servicio:** aplica las reglas del negocio y coordina el repositorio.
+- **Modelo:** representa un concepto del negocio y valida sus invariantes básicas.
+- **Repositorio:** consulta y guarda datos, sin pedir entradas ni imprimir mensajes.
+- **Persistencia:** `data/storage.py` carga y guarda las colecciones en JSON.
 
-## Módulos de negocio
+## Estructura actual
 
-- Productos
-- Clientes y sedes
-- Producción
-- Inventario con salida FIFO
-- Cuentas de cobro
-- Despachos
-- Pedidos pendientes
+```text
+controllers/   Coordinación entre vistas y servicios
+data/          Colecciones compartidas y persistencia JSON
+docs/          Arquitectura, modelo del negocio y manuales
+models/        Modelos del dominio (actualmente Producto)
+repositories/  Acceso a colecciones y persistencia
+services/      Reglas del negocio (actualmente catálogo de productos)
+views/         Entrada y salida por consola
+```
 
-## Responsabilidades
+El flujo de productos ya sigue estas capas. Los módulos de clientes, producción,
+inventario, cuentas de cobro, despachos y pendientes aún tienen lógica de consola y
+negocio mezclada en archivos de raíz; se migrarán uno por uno manteniendo el
+programa ejecutable entre etapas.
 
-- Los módulos de operación coordinan las acciones y la interacción por consola.
-- `repositories/` centraliza las lecturas y escrituras de las colecciones.
-- `data/data.py` expone las colecciones compartidas.
-- `data/storage.py` carga y guarda las colecciones como JSON.
-- `services/` está reservado para reglas de negocio desacopladas; su extracción
-  desde los módulos actuales queda pendiente.
+## Persistencia actual
+
+Las colecciones se cargan desde `data/tabien.json`. Si el archivo no existe, el
+sistema usa el catálogo inicial de productos y empieza las demás colecciones vacías.
+Los repositorios guardan registros y los flujos de inventario y pendientes guardan
+también sus modificaciones.
 
 ## Evolución
 
-La siguiente etapa es completar la validación y los casos de uso del MVP de
-consola. Después se puede migrar la persistencia a MySQL y exponer los casos de
-uso mediante FastAPI.
+Primero se consolidará la aplicación de consola y sus reglas. Después se podrá
+reemplazar la persistencia JSON por MySQL, exponer los servicios mediante FastAPI,
+crear un dashboard y evaluar funciones de IA sobre procesos ya estables.

@@ -1,0 +1,56 @@
+# TABien ERP
+
+Sistema de consola en Python para apoyar la producción y comercialización de
+empanadas. El proyecto combina una necesidad operativa con el aprendizaje de
+Python, diseño de software y desarrollo incremental.
+
+## Funcionalidades
+
+- Catálogo de productos.
+- Registro de producción y lotes.
+- Inventario con despacho FIFO.
+- Clientes y sedes.
+- Cuentas de cobro.
+- Despachos y pedidos pendientes.
+- Persistencia local en JSON.
+
+## Ejecutar el programa
+
+Requiere Python 3.10 o superior. No necesita dependencias externas para la
+versión actual.
+
+Desde la carpeta del proyecto:
+
+```bash
+python main.py
+```
+
+## Arquitectura
+
+El flujo de productos es el primer módulo separado en estas capas:
+
+```text
+Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSON
+```
+
+- `views/`: interacción por consola.
+- `controllers/`: coordinación de las acciones.
+- `services/`: reglas del negocio.
+- `models/`: conceptos del dominio.
+- `repositories/`: acceso a los datos.
+- `data/`: colecciones y persistencia en `data/tabien.json`.
+- `docs/`: arquitectura, decisiones y manuales.
+
+Los módulos restantes se irán migrando a esta estructura por etapas para mantener
+el programa utilizable durante el aprendizaje y la refactorización.
+
+## Ruta del proyecto
+
+1. Consolidar la aplicación de consola y completar la separación por capas.
+2. Migrar la persistencia a MySQL.
+3. Exponer los casos de uso mediante FastAPI.
+4. Crear un dashboard.
+5. Evaluar funciones de IA sobre los procesos y datos del ERP.
+
+Consulta `docs/` para conocer el modelo del negocio, las decisiones de arquitectura
+y la documentación técnica.

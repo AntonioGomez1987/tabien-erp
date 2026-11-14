@@ -27,7 +27,14 @@ Para restaurar, reemplazar ese archivo con la copia mientras el programa está c
 
 ## Estructura
 
-- Los módulos de raíz contienen los flujos de consola.
+- `views/` contiene las interacciones de consola.
+- `controllers/` coordina las acciones de cada módulo.
+- `models/` contiene los conceptos y validaciones del dominio.
+- `services/` implementa las reglas de negocio.
 - `repositories/` concentra el acceso a las colecciones.
 - `data/data.py` carga y expone las colecciones compartidas.
 - `data/storage.py` lee y escribe el archivo JSON.
+
+El módulo de productos es el primer flujo separado en estas capas. Los otros
+módulos todavía tienen partes de la lógica en archivos de raíz y se migrarán
+gradualmente.

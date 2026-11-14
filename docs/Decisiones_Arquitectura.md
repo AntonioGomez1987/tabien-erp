@@ -28,6 +28,23 @@ Código más limpio.
 Menor duplicidad.
 Una única fuente de verdad para el proceso comercial.
 
+## DA-004
+
+### Título
+
+Separar el flujo de productos en capas MVC y de negocio.
+
+### Decisión
+
+El flujo de productos usa una vista de consola, un controlador, un servicio,
+el modelo `Producto` y `producto_repository`. Las capas se migrarán módulo por
+módulo para mantener la aplicación utilizable durante la reestructuración.
+
+### Motivo
+
+Practicar una arquitectura mantenible y preparar las reglas del negocio para una
+futura API, evitando que las vistas dependan directamente del almacenamiento.
+
 ## DA-003
 
 ### Título
