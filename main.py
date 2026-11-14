@@ -1,0 +1,68 @@
+from clientes import registrar_cliente, mostrar_clientes
+from cuentas_cobro import registrar_cuenta_cobro
+from despachos import mostrar_despachos
+from menu import mostrar_productos
+from pendientes import mostrar_pendientes
+from producciones import registrar_produccion, mostrar_producciones
+from inventario import mostrar_inventario, mostrar_stock_productos
+
+def mostrar_menu():
+
+    print("============================")
+    print("      TABIEN ERP")
+    print("============================")
+
+    print("1. Ver productos")
+    print("2. Registrar producción")
+    print("3. Ver producciones")
+    print("4. Ver inventario")
+    print("5. Ver stock por producto")
+    print("6. Mostrar pendientes")
+    print("7. Mostrar despachos")
+    print("8. Registrar cliente")
+    print("9. Mostrar clientes")
+    print("10. Registrar cuenta de cobro")
+    print("11. Salir")
+
+while True:
+
+    mostrar_menu()
+
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        mostrar_productos()
+
+    elif opcion == "2":
+        registrar_produccion()
+
+    elif opcion == "3":
+        mostrar_producciones()
+
+    elif opcion == "4":
+        mostrar_inventario()
+
+    elif opcion == "5":
+        mostrar_stock_productos()
+
+    elif opcion == "6":
+        mostrar_pendientes()
+
+    elif opcion == "7":
+        mostrar_despachos()
+
+    elif opcion == "8":
+        registrar_cliente()
+
+    elif opcion == "9":
+        mostrar_clientes()
+
+    elif opcion == "10":
+        registrar_cuenta_cobro()
+
+    elif opcion == "11":
+        print("Hasta luego")
+        break
+
+    else:
+        print("Opción no valida")

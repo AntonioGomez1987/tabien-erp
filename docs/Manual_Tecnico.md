@@ -1,0 +1,33 @@
+# Manual técnico
+
+## Requisitos
+
+- Python 3.10 o superior.
+- No se requieren dependencias externas para la versión de consola.
+
+## Ejecución
+
+Desde la carpeta raíz del proyecto, ejecutar `python main.py`.
+
+## Persistencia
+
+La aplicación guarda los productos, clientes, producciones, lotes de inventario,
+cuentas de cobro, despachos y pedidos pendientes en `data/tabien.json`. El archivo
+se crea al guardar el primer cambio. Si aún no existe, se carga el catálogo inicial
+de productos y las demás colecciones comienzan vacías.
+
+Los repositorios persisten los nuevos registros. Las operaciones que modifican
+cantidades de inventario o el estado de pedidos pendientes guardan también esos
+cambios. La escritura usa un archivo temporal y luego reemplaza el JSON para reducir
+el riesgo de dejar un archivo incompleto si la aplicación se interrumpe durante el
+guardado.
+
+Para hacer una copia de seguridad, cerrar el programa y copiar `data/tabien.json`.
+Para restaurar, reemplazar ese archivo con la copia mientras el programa está cerrado.
+
+## Estructura
+
+- Los módulos de raíz contienen los flujos de consola.
+- `repositories/` concentra el acceso a las colecciones.
+- `data/data.py` carga y expone las colecciones compartidas.
+- `data/storage.py` lee y escribe el archivo JSON.

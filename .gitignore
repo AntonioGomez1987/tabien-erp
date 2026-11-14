@@ -1,0 +1,17 @@
+# Entorno local de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Datos de operación y archivos temporales
+data/tabien.json
+data/*.tmp
+
+# Configuración local de PyCharm y macOS
+.idea/
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/shelf/
+.DS_Store
+._*
