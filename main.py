@@ -2,9 +2,9 @@ from controllers.cliente_controller import registrar_cliente, mostrar_clientes
 from cuentas_cobro import registrar_cuenta_cobro
 from despachos import mostrar_despachos
 from controllers.producto_controller import mostrar_productos, registrar_producto
-from pendientes import mostrar_pendientes
-from producciones import registrar_produccion, mostrar_producciones
-from inventario import mostrar_inventario, mostrar_stock_productos
+from controllers.pendiente_controller import mostrar_pendientes
+from controllers.produccion_controller import registrar_produccion, mostrar_producciones
+from controllers.inventario_controller import mostrar_inventario, mostrar_stock_productos
 
 def mostrar_menu():
 

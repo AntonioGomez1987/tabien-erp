@@ -31,18 +31,18 @@ services/      Reglas del negocio (actualmente catálogo de productos)
 views/         Entrada y salida por consola
 ```
 
-Los flujos de productos y clientes ya siguen estas capas. Producción, inventario,
-cuentas de cobro, despachos y pendientes aún tienen lógica de consola y negocio
+Los flujos de productos, clientes, producción, inventario y pendientes ya siguen
+estas capas. Cuentas de cobro y despachos aún tienen lógica de consola y negocio
 mezclada en archivos de raíz; se migrarán uno por uno manteniendo el programa
-ejecutable entre etapas. `clientes.py` conserva adaptadores temporales para que
-cuentas de cobro siga funcionando mientras se migra.
+ejecutable entre etapas. `clientes.py`, `inventario.py` y `pendientes.py` conservan
+adaptadores temporales para los módulos que todavía los importan.
 
 ## Persistencia actual
 
 Las colecciones se cargan desde `data/tabien.json`. Si el archivo no existe, el
 sistema usa el catálogo inicial de productos y empieza las demás colecciones vacías.
-Los repositorios guardan registros y los flujos de inventario y pendientes guardan
-también sus modificaciones.
+Los repositorios guardan registros y los servicios de inventario y pendientes
+guardan también sus modificaciones.
 
 ## Evolución
 

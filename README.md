@@ -27,7 +27,8 @@ python main.py
 
 ## Arquitectura
 
-Los flujos de productos y clientes ya están separados en estas capas:
+Los flujos de productos, clientes, producción, inventario y pendientes ya están
+separados en estas capas:
 
 ```text
 Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSON
@@ -41,8 +42,13 @@ Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSO
 - `data/`: colecciones y persistencia en `data/tabien.json`.
 - `docs/`: arquitectura, decisiones y manuales.
 
-Los demás módulos se irán migrando a esta estructura por etapas para mantener el
-programa utilizable durante el aprendizaje y la refactorización.
+Las producciones del mismo producto y día se muestran acumuladas en un solo
+resumen; cada orden de producción se conserva en el historial y comparte el lote
+diario del producto.
+
+Las cuentas de cobro y los despachos se irán migrando a esta
+estructura por etapas para mantener el programa utilizable durante el aprendizaje
+y la refactorización.
 
 ## Ruta del proyecto
 

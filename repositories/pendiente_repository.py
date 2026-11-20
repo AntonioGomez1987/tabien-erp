@@ -8,10 +8,11 @@ def agregar(pendiente):
     guardar()
 
 def buscar_por_codigo(codigo):
+    codigo_buscado = codigo.strip().upper()
     resultados = []
 
     for pendiente in pendientes:
-        if pendiente["codigo"] == codigo:
+        if pendiente["codigo"].strip().upper() == codigo_buscado:
             resultados.append(pendiente)
 
     return resultados

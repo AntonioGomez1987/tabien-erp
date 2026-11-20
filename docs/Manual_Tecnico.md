@@ -35,6 +35,6 @@ Para restaurar, reemplazar ese archivo con la copia mientras el programa está c
 - `data/data.py` carga y expone las colecciones compartidas.
 - `data/storage.py` lee y escribe el archivo JSON.
 
-Los módulos de productos y clientes ya están separados en estas capas. Los demás
-módulos todavía tienen partes de la lógica en archivos de raíz y se migrarán
-gradualmente.
+Productos, clientes, producción, inventario y pendientes ya están separados en
+estas capas. Cuentas de cobro y despachos todavía tienen partes de la lógica en
+archivos de raíz y se migrarán gradualmente.

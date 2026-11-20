@@ -82,3 +82,49 @@ tener varias ubicaciones de entrega.
 El repositorio conserva diccionarios para el almacenamiento JSON. El módulo
 `clientes.py` adapta temporalmente los modelos a diccionarios para que las cuentas
 de cobro existentes puedan seguir seleccionando clientes y sedes.
+
+## DA-006
+
+### Título
+
+Representar el inventario por lotes y conservar la salida FIFO.
+
+### Decisión
+
+Cada entrada se representa con `LoteInventario`. El servicio de inventario consume
+los lotes en el orden en que fueron registrados, registra cada despacho y devuelve
+la cantidad que no se pudo atender.
+
+### Compatibilidad
+
+`inventario.py` conserva adaptadores para que producción y cuentas de cobro puedan
+seguir usando las operaciones existentes mientras se migran esos flujos.
+
+## DA-007
+
+### Título
+
+Modelar el estado y la atención de pedidos pendientes.
+
+### Decisión
+
+`PedidoPendiente` representa el saldo por entregar y sus estados. Su método
+`atender()` devuelve un nuevo pendiente y las unidades de producción sobrantes;
+el servicio aplica esos cambios en orden de registro y los persiste.
+
+### Compatibilidad
+
+`pendientes.py` conserva adaptadores para que producción y cuentas de cobro sigan
+registrando y completando pendientes mientras se migran.
+
+## DA-008
+
+### Título
+
+Usar un lote diario por producto y mostrar su producción acumulada.
+
+### Decisión
+
+Las producciones del mismo producto y fecha comparten lote. El historial conserva
+cada orden y el resumen diario suma sus cantidades y valores. Las entradas de stock
+con el mismo producto y lote se acumulan en una sola existencia.

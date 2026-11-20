@@ -1,0 +1,52 @@
+def solicitar_datos_produccion():
+    print("\n======= REGISTRO DE PRODUCCIÓN =======\n")
+    return {
+        "orden": input("Orden de producción: "),
+        "codigo": input("Código del producto: "),
+        "cantidad": input("Cantidad: "),
+        "fecha": input("Fecha (DD/MM/AAAA): "),
+    }
+
+
+def mostrar_resultado(produccion, cantidad_para_inventario):
+    cantidad_asignada = produccion.cantidad - cantidad_para_inventario
+    print("\n=========== RESUMEN ============")
+    print("Orden: ", produccion.orden)
+    print("Producto: ", produccion.nombre)
+    print("Cantidad producida: ", produccion.cantidad)
+    print("Fecha: ", produccion.fecha_fabricacion)
+    print("Lote: ", produccion.lote)
+    print("Fecha de vencimiento: ", produccion.fecha_vencimiento)
+    print("Valor de producción: ", produccion.valor_lote)
+    print("Unidades asignadas a pendientes: ", cantidad_asignada)
+    print("Unidades agregadas a inventario: ", cantidad_para_inventario)
+
+
+def preguntar_otra_produccion():
+    while True:
+        respuesta = input("¿Desea registrar otra producción? (S/N): ").strip().upper()
+        if respuesta in ("S", "N"):
+            return respuesta == "S"
+        print("Ingrese S para registrar otra producción o N para volver al menú.")
+
+
+def mostrar_resumenes_diarios(resumenes):
+    if not resumenes:
+        print("No hay producciones registradas.\n")
+        return
+
+    print("\n======= PRODUCCIÓN POR PRODUCTO Y DÍA =======\n")
+    for resumen in resumenes:
+        print("Producto:", resumen["nombre"])
+        print("Código:", resumen["codigo"])
+        print("Órdenes:", ", ".join(resumen["ordenes"]) or "Sin número")
+        print("Cantidad total:", resumen["cantidad"])
+        print("Fecha de fabricación:", resumen["fecha_fabricacion"])
+        print("Lote:", resumen["lote"])
+        print("Fecha de vencimiento:", resumen["fecha_vencimiento"])
+        print("Valor total:", resumen["valor_lote"])
+        print("----------------------------")
+
+
+def mostrar_error(mensaje):
+    print(f"\nNo se pudo registrar la producción: {mensaje}\n")
