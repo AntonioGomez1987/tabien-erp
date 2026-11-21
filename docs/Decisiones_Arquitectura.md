@@ -116,7 +116,7 @@ y la fecha real; solo entonces se descuenta el saldo listo.
 ### Compatibilidad
 
 `pendientes.py` conserva adaptadores para registrar y consultar pedidos desde los
-módulos aún no migrados.
+módulos y scripts que todavía usan los imports históricos.
 
 ## DA-008
 
@@ -160,3 +160,15 @@ La vista recoge la entrada y muestra el resumen; el controlador coordina selecci
 y confirmación; `CuentaCobro` y `DetalleCuentaCobro` representan el documento; el
 servicio valida, persiste y coordina el despacho FIFO y la creación de pendientes. El
 precio de cada detalle queda como fotografía del precio vigente al crear la cuenta.
+
+## DA-011
+
+### Título
+
+Separar el registro y consulta de despachos por capas.
+
+### Decisión
+
+`Despacho` representa la salida de producto por lote. El servicio concentra el registro
+y las consultas; el repositorio accede a la colección persistida; el controlador y la
+vista gestionan la lista general, búsqueda por cuenta y visualización de etiqueta.

@@ -1,4 +1,4 @@
-"""Adaptadores para producción y cuentas de cobro, aún no migradas."""
+"""Adaptadores de compatibilidad para imports antiguos de inventario."""
 
 from controllers.inventario_controller import mostrar_inventario, mostrar_stock_productos
 from services import inventario_service

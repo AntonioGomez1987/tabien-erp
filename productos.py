@@ -1,4 +1,4 @@
-"""Funciones de consulta conservadas para los módulos aún no migrados."""
+"""Adaptadores de compatibilidad para consultas antiguas del catálogo."""
 
 from services import producto_service
 

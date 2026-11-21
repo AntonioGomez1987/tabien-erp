@@ -1,4 +1,4 @@
-"""Adaptadores temporales para el flujo de cuentas de cobro aún no migrado."""
+"""Adaptadores de compatibilidad para imports antiguos de clientes."""
 
 from controllers.cliente_controller import mostrar_clientes, registrar_cliente
 from services import cliente_service

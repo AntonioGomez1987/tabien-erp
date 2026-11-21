@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from models.produccion import Produccion
 from repositories import produccion_repository
 from services import inventario_service, pendiente_service, producto_service
+from utils.fechas import normalizar_fecha
 
 
 def registrar_produccion(datos):
@@ -18,14 +19,8 @@ def registrar_produccion(datos):
     if cantidad <= 0:
         raise ValueError("La cantidad debe ser mayor que cero.")
 
-    try:
-        fecha_objeto = datetime.strptime(
-            str(datos.get("fecha", "")).strip(), "%d/%m/%Y"
-        )
-    except ValueError as error:
-        raise ValueError("La fecha debe tener el formato DD/MM/AAAA.") from error
-
-    fecha = fecha_objeto.strftime("%d/%m/%Y")
+    fecha = normalizar_fecha(datos.get("fecha", ""), "La fecha de producción")
+    fecha_objeto = datetime.strptime(fecha, "%d/%m/%Y")
     lote = generar_lote(producto.codigo, fecha_objeto)
     fecha_vencimiento = (fecha_objeto + timedelta(days=producto.dias_vencimiento))
     produccion = Produccion(

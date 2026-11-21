@@ -1,9 +1,8 @@
 from dataclasses import replace
-from datetime import datetime
-
 from models.pedido_pendiente import PedidoPendiente
 from repositories import pendiente_repository
 from services import despacho_service
+from utils.fechas import normalizar_fecha
 
 
 def registrar_pendiente(cuenta_cobro, producto, cantidad_pendiente):
@@ -121,12 +120,7 @@ def asignar_produccion(codigo, datos_lote, cantidad_producida):
 
 def registrar_entregas(asignaciones, fecha_despacho):
     """Registra despachos de lotes reservados y descuenta el saldo listo."""
-    try:
-        fecha_normalizada = datetime.strptime(
-            fecha_despacho.strip(), "%d/%m/%Y"
-        ).strftime("%d/%m/%Y")
-    except (AttributeError, ValueError) as error:
-        raise ValueError("La fecha de entrega debe tener el formato DD/MM/AAAA.") from error
+    fecha_normalizada = normalizar_fecha(fecha_despacho, "La fecha de entrega")
 
     for asignacion in asignaciones:
         registro = pendiente_repository.buscar_por_id(asignacion["pendiente_id"])

@@ -8,10 +8,11 @@ def agregar(despacho):
     guardar()
 
 def buscar_por_cuenta(numero_cuenta):
+    numero_buscado = str(numero_cuenta).strip().upper()
     resultados = []
 
     for despacho in despachos:
-        if despacho["cuenta_cobro"] == numero_cuenta:
+        if str(despacho["cuenta_cobro"]).strip().upper() == numero_buscado:
             resultados.append(despacho)
 
     return resultados

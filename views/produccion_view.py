@@ -1,5 +1,7 @@
 from datetime import date
 
+from utils.fechas import normalizar_fecha
+
 
 def solicitar_datos_produccion():
     print("\n======= REGISTRO DE PRODUCCIÓN =======\n")
@@ -7,8 +9,17 @@ def solicitar_datos_produccion():
         "orden": input("Orden de producción: "),
         "codigo": input("Código del producto: "),
         "cantidad": input("Cantidad: "),
-        "fecha": input("Fecha (DD/MM/AAAA): "),
+        "fecha": solicitar_fecha_produccion(),
     }
+
+
+def solicitar_fecha_produccion():
+    while True:
+        fecha = input("Fecha (DD/MM/AAAA): ").strip()
+        try:
+            return normalizar_fecha(fecha, "La fecha de producción")
+        except ValueError as error:
+            print(error)
 
 
 def mostrar_resultado(produccion, cantidad_para_inventario):
@@ -39,8 +50,12 @@ def preguntar_entrega_pendientes(asignaciones):
 
 def solicitar_fecha_entrega():
     hoy = date.today().strftime("%d/%m/%Y")
-    fecha = input(f"Fecha de entrega (DD/MM/AAAA, Enter para {hoy}): ").strip()
-    return fecha or hoy
+    while True:
+        fecha = input(f"Fecha de entrega (DD/MM/AAAA, Enter para {hoy}): ").strip()
+        try:
+            return normalizar_fecha(fecha or hoy, "La fecha de entrega")
+        except ValueError as error:
+            print(error)
 
 
 def mostrar_entrega_registrada(asignaciones, fecha):

@@ -1,6 +1,9 @@
 from controllers.cliente_controller import registrar_cliente, mostrar_clientes
 from controllers.cuenta_cobro_controller import registrar_cuenta_cobro
-from despachos import mostrar_despachos
+from controllers.despacho_controller import (
+    buscar_despachos_por_cuenta,
+    mostrar_despachos,
+)
 from controllers.producto_controller import mostrar_productos, registrar_producto
 from controllers.pendiente_controller import entregar_pedidos_listos, mostrar_pendientes
 from controllers.produccion_controller import registrar_produccion, mostrar_producciones
@@ -25,6 +28,7 @@ def mostrar_menu():
     print("11. Salir")
     print("12. Registrar producto")
     print("13. Registrar entrega de pedido listo")
+    print("14. Buscar despachos por cuenta")
 
 while True:
 
@@ -71,6 +75,9 @@ while True:
 
     elif opcion == "13":
         entregar_pedidos_listos()
+
+    elif opcion == "14":
+        buscar_despachos_por_cuenta()
 
     else:
         print("Opción no valida")

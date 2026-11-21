@@ -1,4 +1,4 @@
-"""Adaptadores temporales usados por producción y cuentas de cobro."""
+"""Adaptadores de compatibilidad para imports antiguos de pedidos pendientes."""
 
 from controllers.pendiente_controller import mostrar_pendientes
 from services import pendiente_service

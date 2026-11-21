@@ -1,5 +1,7 @@
 from datetime import date
 
+from utils.fechas import normalizar_fecha
+
 
 def mostrar_pendientes(pendientes):
     if not pendientes:
@@ -50,8 +52,12 @@ def solicitar_cantidad_entrega():
 
 def solicitar_fecha_entrega(fecha_hoy=None):
     fecha_hoy = fecha_hoy or date.today().strftime("%d/%m/%Y")
-    fecha = input(f"Fecha de entrega (DD/MM/AAAA, Enter para {fecha_hoy}): ").strip()
-    return fecha or fecha_hoy
+    while True:
+        fecha = input(f"Fecha de entrega (DD/MM/AAAA, Enter para {fecha_hoy}): ").strip()
+        try:
+            return normalizar_fecha(fecha or fecha_hoy, "La fecha de entrega")
+        except ValueError as error:
+            print(error)
 
 
 def mostrar_entrega_confirmada(asignacion, cantidad, fecha):

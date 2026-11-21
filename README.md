@@ -14,6 +14,7 @@ Python, diseño de software y desarrollo incremental.
 - Despachos y pedidos pendientes.
 - Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
 - Registro posterior de entregas parciales o completas desde el menú de pendientes.
+- Consulta de despachos por cuenta y datos de etiqueta por lote.
 - Persistencia local en JSON.
 
 ## Ejecutar el programa
@@ -29,7 +30,8 @@ python main.py
 
 ## Arquitectura
 
-Los flujos de productos, clientes, cuentas de cobro, producción, inventario y pendientes ya están
+Los flujos de productos, clientes, cuentas de cobro, producción, inventario,
+pendientes y despachos ya están
 separados en estas capas:
 
 ```text
@@ -57,8 +59,8 @@ continúa como pendiente.
 Si la entrega ocurre después, la opción **Registrar entrega de pedido listo** permite
 seleccionar el pedido y lote, indicar cuántas unidades se entregan y registrar la fecha.
 
-Las cuentas de cobro ya usan el flujo por capas. El módulo de despachos conserva
-algunas consultas en la raíz y se migrará en una siguiente etapa.
+Las cuentas de cobro y los despachos ya usan el flujo por capas. Algunos archivos de
+la raíz se conservan como adaptadores para mantener compatibilidad con imports antiguos.
 
 ## Ruta del proyecto
 

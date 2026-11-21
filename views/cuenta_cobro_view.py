@@ -1,3 +1,6 @@
+from utils.fechas import normalizar_fecha
+
+
 def mostrar_clientes(clientes):
     print("\n===== SELECCIONAR CLIENTE =====\n")
     for cliente in clientes:
@@ -19,7 +22,12 @@ def solicitar_numero_sede():
 
 
 def solicitar_fecha():
-    return input("Ingrese la fecha de la cuenta (DD/MM/AAAA): ").strip()
+    while True:
+        fecha = input("Ingrese la fecha de la cuenta (DD/MM/AAAA): ").strip()
+        try:
+            return normalizar_fecha(fecha, "La fecha de la cuenta")
+        except ValueError as error:
+            print(error)
 
 
 def solicitar_productos(productos):
@@ -94,3 +102,4 @@ def preguntar_si_no(mensaje):
         if respuesta in ("S", "N"):
             return respuesta == "S"
         print("Ingrese S o N.")
+from utils.fechas import normalizar_fecha

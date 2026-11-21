@@ -6,6 +6,7 @@ from services import (
     pendiente_service,
     producto_service,
 )
+from utils.fechas import normalizar_fecha
 
 
 FORMAS_PAGO = ("Nequi", "Daviplata", "Efectivo")
@@ -13,6 +14,8 @@ FORMAS_PAGO = ("Nequi", "Daviplata", "Efectivo")
 
 def preparar_cuenta_cobro(datos):
     """Valida los datos y construye una cuenta sin guardarla todavía."""
+    fecha = normalizar_fecha(datos.get("fecha", ""), "La fecha de la cuenta")
+
     cliente_id = _convertir_entero(datos.get("cliente_id"), "ID del cliente")
     cliente = cliente_service.buscar_por_id(cliente_id)
     if cliente is None:
@@ -55,7 +58,7 @@ def preparar_cuenta_cobro(datos):
     subtotal = sum(detalle.subtotal for detalle in detalles)
     cuenta = CuentaCobro(
         consecutivo=cuenta_cobro_repository.siguiente_consecutivo(),
-        fecha=str(datos.get("fecha", "")),
+        fecha=fecha,
         cliente=cliente.a_diccionario(),
         sede={"nombre": sede.nombre, "direccion": sede.direccion},
         productos=tuple(detalles),
