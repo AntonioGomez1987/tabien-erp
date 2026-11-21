@@ -25,21 +25,23 @@ Vista de consola → Controlador → Servicio → Modelo y Repositorio → JSON
 controllers/   Coordinación entre vistas y servicios
 data/          Colecciones compartidas y persistencia JSON
 docs/          Arquitectura, modelo del negocio y manuales
-models/        Modelos del dominio (actualmente Producto)
+models/        Modelos del dominio
 repositories/  Acceso a colecciones y persistencia
-services/      Reglas del negocio (actualmente catálogo de productos)
+services/      Reglas del negocio
 views/         Entrada y salida por consola
 ```
 
-Los flujos de productos, clientes, producción, inventario y pendientes ya siguen
-estas capas. Durante la producción, el servicio asigna FIFO las unidades a pedidos
-pendientes y conserva la referencia del lote. El usuario confirma si se entregaron:
+Los flujos de productos, clientes, cuentas de cobro, producción, inventario y
+pendientes ya siguen estas capas. Durante la producción, el servicio asigna FIFO las
+unidades a pedidos pendientes y conserva la referencia del lote. El usuario confirma si se entregaron:
 el servicio de despachos registra esa salida y el pedido pasa a completado cuando
-no queda saldo por producir ni por entregar. Cuentas de cobro y despachos aún tienen
-partes de lógica en archivos de raíz; se migrarán gradualmente. `clientes.py`,
+no queda saldo por producir ni por entregar. El módulo de despachos aún conserva
+partes de lógica en archivos de raíz y se migrará gradualmente. `clientes.py`,
 `inventario.py` y `pendientes.py` conservan adaptadores donde siguen siendo necesarios.
 La misma entrega también se puede registrar más tarde desde el menú de pendientes,
-incluyendo una cantidad parcial de un lote listo.
+incluyendo una cantidad parcial de un lote listo. El flujo de cuenta de cobro prepara
+un modelo antes de guardarlo; el controlador muestra el resumen y solo si se confirma
+el servicio registra la cuenta, descuenta inventario y crea los pendientes necesarios.
 
 ## Persistencia actual
 

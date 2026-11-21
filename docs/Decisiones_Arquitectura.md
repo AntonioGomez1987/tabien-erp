@@ -147,3 +147,16 @@ cargan con cero unidades listas, sin inventar despachos históricos.
 La entrega posterior también se puede iniciar desde la consulta de pendientes. La
 persona selecciona el pedido y lote, informa cantidad y fecha; el servicio valida el
 saldo listo, registra el despacho y conserva cualquier remanente para otra entrega.
+
+## DA-010
+
+### Título
+
+Separar el registro de cuentas de cobro por capas.
+
+### Decisión
+
+La vista recoge la entrada y muestra el resumen; el controlador coordina selecciones
+y confirmación; `CuentaCobro` y `DetalleCuentaCobro` representan el documento; el
+servicio valida, persiste y coordina el despacho FIFO y la creación de pendientes. El
+precio de cada detalle queda como fotografía del precio vigente al crear la cuenta.

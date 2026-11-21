@@ -1,5 +1,5 @@
 from controllers.cliente_controller import registrar_cliente, mostrar_clientes
-from cuentas_cobro import registrar_cuenta_cobro
+from controllers.cuenta_cobro_controller import registrar_cuenta_cobro
 from despachos import mostrar_despachos
 from controllers.producto_controller import mostrar_productos, registrar_producto
 from controllers.pendiente_controller import entregar_pedidos_listos, mostrar_pendientes

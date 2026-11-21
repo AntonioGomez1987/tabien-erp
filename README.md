@@ -10,7 +10,7 @@ Python, diseño de software y desarrollo incremental.
 - Registro de producción y lotes.
 - Inventario con despacho FIFO.
 - Clientes y sedes.
-- Cuentas de cobro.
+- Cuentas de cobro con selección de cliente, sede, productos y forma de pago.
 - Despachos y pedidos pendientes.
 - Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
 - Registro posterior de entregas parciales o completas desde el menú de pendientes.
@@ -29,7 +29,7 @@ python main.py
 
 ## Arquitectura
 
-Los flujos de productos, clientes, producción, inventario y pendientes ya están
+Los flujos de productos, clientes, cuentas de cobro, producción, inventario y pendientes ya están
 separados en estas capas:
 
 ```text
@@ -57,9 +57,8 @@ continúa como pendiente.
 Si la entrega ocurre después, la opción **Registrar entrega de pedido listo** permite
 seleccionar el pedido y lote, indicar cuántas unidades se entregan y registrar la fecha.
 
-Las cuentas de cobro y los despachos se irán migrando a esta
-estructura por etapas para mantener el programa utilizable durante el aprendizaje
-y la refactorización.
+Las cuentas de cobro ya usan el flujo por capas. El módulo de despachos conserva
+algunas consultas en la raíz y se migrará en una siguiente etapa.
 
 ## Ruta del proyecto
 

@@ -35,9 +35,18 @@ Para restaurar, reemplazar ese archivo con la copia mientras el programa está c
 - `data/data.py` carga y expone las colecciones compartidas.
 - `data/storage.py` lee y escribe el archivo JSON.
 
-Productos, clientes, producción, inventario y pendientes ya están separados en
-estas capas. Cuentas de cobro y despachos todavía tienen partes de la lógica en
-archivos de raíz y se migrarán gradualmente.
+Productos, clientes, cuentas de cobro, producción, inventario y pendientes ya están
+separados en estas capas. Las consultas de despachos todavía tienen partes de la
+lógica en archivos de raíz y se migrarán gradualmente.
+
+## Cuentas de cobro
+
+La vista recoge fecha, cliente, sede, productos, domicilio y forma de pago. El
+controlador coordina la selección y solicita al servicio preparar la cuenta. El modelo
+valida el detalle y el total; se muestra un resumen antes de confirmar. Al guardar, el
+servicio registra la cuenta, descuenta el inventario por FIFO y registra como pendiente
+cualquier cantidad que no pudo salir. `cuentas_cobro.py` queda como adaptador para
+mantener compatible el import histórico; `main.py` ya llama al controlador.
 
 ## Producción, pendientes y despacho
 
