@@ -143,3 +143,7 @@ reservado. Esas unidades quedan como `Listo para entregar`. El usuario confirma 
 entrega y su fecha para crear despachos; los pedidos con saldo productivo o de entrega
 mantienen el estado correspondiente. Los registros antiguos sin detalle de lote se
 cargan con cero unidades listas, sin inventar despachos históricos.
+
+La entrega posterior también se puede iniciar desde la consulta de pendientes. La
+persona selecciona el pedido y lote, informa cantidad y fecha; el servicio valida el
+saldo listo, registra el despacho y conserva cualquier remanente para otra entrega.

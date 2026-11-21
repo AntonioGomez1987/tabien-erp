@@ -48,5 +48,10 @@ se registra un despacho por pedido con el lote y la fecha indicada. Si la respue
 es no, se conservan como listas para entregar y se ven en la consulta de pendientes.
 La cantidad que no alcanzó a producirse permanece pendiente.
 
+Si la entrega se realiza después, la opción 13 del menú lista cada pedido y lote
+disponible. Se puede registrar una entrega parcial o total; el servicio valida el
+saldo y conserva el remanente listo para otra entrega. Cada confirmación genera un
+despacho asociado con su fecha y lote.
+
 Los registros anteriores a este cambio no contienen reserva por lote. Se leen como
 pedidos aún por producir según su saldo guardado; no se crean despachos retroactivos.

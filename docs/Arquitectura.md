@@ -38,6 +38,8 @@ el servicio de despachos registra esa salida y el pedido pasa a completado cuand
 no queda saldo por producir ni por entregar. Cuentas de cobro y despachos aún tienen
 partes de lógica en archivos de raíz; se migrarán gradualmente. `clientes.py`,
 `inventario.py` y `pendientes.py` conservan adaptadores donde siguen siendo necesarios.
+La misma entrega también se puede registrar más tarde desde el menú de pendientes,
+incluyendo una cantidad parcial de un lote listo.
 
 ## Persistencia actual
 

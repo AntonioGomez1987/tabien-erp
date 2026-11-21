@@ -36,6 +36,51 @@ def buscar_por_codigo(codigo):
     ]
 
 
+def listar_lotes_listos():
+    """Devuelve cada lote listo como una opción independiente de despacho."""
+    lotes_listos = []
+    for pendiente in listar_pendientes():
+        for lote in pendiente.lotes_listos:
+            lotes_listos.append(
+                {
+                    "pendiente_id": pendiente.id,
+                    "cuenta_cobro": pendiente.cuenta_cobro,
+                    "codigo": pendiente.codigo,
+                    "nombre": pendiente.nombre,
+                    "cliente": pendiente.cliente,
+                    "lote": lote.lote,
+                    "fecha_fabricacion": lote.fecha_fabricacion,
+                    "fecha_vencimiento": lote.fecha_vencimiento,
+                    "cantidad": lote.cantidad,
+                }
+            )
+    return lotes_listos
+
+
+def registrar_entrega_lista(pendiente_id, lote, cantidad, fecha_despacho):
+    """Entrega todo o parte de un lote reservado para un pedido."""
+    cantidad = int(cantidad)
+    if cantidad <= 0:
+        raise ValueError("La cantidad a entregar debe ser mayor que cero.")
+
+    asignacion = next(
+        (
+            asignacion
+            for asignacion in listar_lotes_listos()
+            if asignacion["pendiente_id"] == int(pendiente_id)
+            and asignacion["lote"] == lote
+        ),
+        None,
+    )
+    if asignacion is None:
+        raise ValueError("No se encontró ese lote listo para entregar.")
+    if cantidad > asignacion["cantidad"]:
+        raise ValueError("La cantidad supera las unidades listas de ese lote.")
+
+    asignacion["cantidad"] = cantidad
+    registrar_entregas([asignacion], fecha_despacho)
+
+
 def asignar_produccion(codigo, datos_lote, cantidad_producida):
     """Reserva la producción para pedidos FIFO y devuelve saldo y asignaciones."""
     codigo = str(codigo).strip().upper()
