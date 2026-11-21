@@ -7,7 +7,13 @@ def mostrar_pendientes(pendientes):
     for pendiente in pendientes:
         print(f"Cuenta: {pendiente.cuenta_cobro}")
         print(f"Producto: {pendiente.nombre}")
-        print(f"Pendiente: {pendiente.cantidad_pendiente}")
+        print(f"Pendiente por producir: {pendiente.cantidad_pendiente}")
+        print(f"Listo para entregar: {pendiente.cantidad_lista_para_entregar}")
+        for lote in pendiente.lotes_listos:
+            print(
+                f"  Lote {lote.lote}: {lote.cantidad} unidades "
+                f"(fabricado {lote.fecha_fabricacion}, vence {lote.fecha_vencimiento})"
+            )
         print(f"Estado: {pendiente.estado}")
         print(f"Cliente: {pendiente.cliente}")
         print(f"Fecha: {pendiente.fecha}")

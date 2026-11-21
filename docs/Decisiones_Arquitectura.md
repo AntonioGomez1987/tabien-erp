@@ -108,14 +108,15 @@ Modelar el estado y la atención de pedidos pendientes.
 
 ### Decisión
 
-`PedidoPendiente` representa el saldo por entregar y sus estados. Su método
-`atender()` devuelve un nuevo pendiente y las unidades de producción sobrantes;
-el servicio aplica esos cambios en orden de registro y los persiste.
+`PedidoPendiente` separa el saldo pendiente por producir de las unidades reservadas
+por lote que están listas para entregar. Producción atiende los pedidos en orden de
+registro. La entrega física se confirma por separado y genera un despacho con el lote
+y la fecha real; solo entonces se descuenta el saldo listo.
 
 ### Compatibilidad
 
-`pendientes.py` conserva adaptadores para que producción y cuentas de cobro sigan
-registrando y completando pendientes mientras se migran.
+`pendientes.py` conserva adaptadores para registrar y consultar pedidos desde los
+módulos aún no migrados.
 
 ## DA-008
 
@@ -128,3 +129,17 @@ Usar un lote diario por producto y mostrar su producción acumulada.
 Las producciones del mismo producto y fecha comparten lote. El historial conserva
 cada orden y el resumen diario suma sus cantidades y valores. Las entradas de stock
 con el mismo producto y lote se acumulan en una sola existencia.
+
+## DA-009
+
+### Título
+
+Separar producción asignada de entrega al cliente.
+
+### Decisión
+
+La producción asigna unidades a pedidos pendientes en orden FIFO y registra el lote
+reservado. Esas unidades quedan como `Listo para entregar`. El usuario confirma la
+entrega y su fecha para crear despachos; los pedidos con saldo productivo o de entrega
+mantienen el estado correspondiente. Los registros antiguos sin detalle de lote se
+cargan con cero unidades listas, sin inventar despachos históricos.

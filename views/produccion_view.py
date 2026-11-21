@@ -1,3 +1,6 @@
+from datetime import date
+
+
 def solicitar_datos_produccion():
     print("\n======= REGISTRO DE PRODUCCIÓN =======\n")
     return {
@@ -20,6 +23,34 @@ def mostrar_resultado(produccion, cantidad_para_inventario):
     print("Valor de producción: ", produccion.valor_lote)
     print("Unidades asignadas a pendientes: ", cantidad_asignada)
     print("Unidades agregadas a inventario: ", cantidad_para_inventario)
+
+
+def preguntar_entrega_pendientes(asignaciones):
+    cantidad = sum(asignacion["cantidad"] for asignacion in asignaciones)
+    while True:
+        respuesta = input(
+            f"Se asignaron {cantidad} unidades a pedidos. "
+            "¿Ya fueron entregadas al cliente? (S/N): "
+        ).strip().upper()
+        if respuesta in ("S", "N"):
+            return respuesta == "S"
+        print("Ingrese S para confirmar la entrega o N para dejarlo listo para entregar.")
+
+
+def solicitar_fecha_entrega():
+    hoy = date.today().strftime("%d/%m/%Y")
+    fecha = input(f"Fecha de entrega (DD/MM/AAAA, Enter para {hoy}): ").strip()
+    return fecha or hoy
+
+
+def mostrar_entrega_registrada(asignaciones, fecha):
+    cantidad = sum(asignacion["cantidad"] for asignacion in asignaciones)
+    print(f"Se registró la entrega de {cantidad} unidades con fecha {fecha}.")
+
+
+def mostrar_pendientes_listos(asignaciones):
+    cantidad = sum(asignacion["cantidad"] for asignacion in asignaciones)
+    print(f"Quedaron {cantidad} unidades listas para entregar; aparecerán en pendientes.")
 
 
 def preguntar_otra_produccion():

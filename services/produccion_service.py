@@ -40,8 +40,14 @@ def registrar_produccion(datos):
     )
     produccion_repository.agregar(produccion.a_diccionario())
 
-    cantidad_sobrante = pendiente_service.completar_pendientes(
+    datos_lote = {
+        "lote": produccion.lote,
+        "fecha_fabricacion": produccion.fecha_fabricacion,
+        "fecha_vencimiento": produccion.fecha_vencimiento,
+    }
+    cantidad_sobrante, asignaciones = pendiente_service.asignar_produccion(
         produccion.codigo,
+        datos_lote,
         produccion.cantidad,
     )
     if cantidad_sobrante > 0:
@@ -53,7 +59,7 @@ def registrar_produccion(datos):
             "fecha_vencimiento": produccion.fecha_vencimiento,
         })
 
-    return produccion, cantidad_sobrante
+    return produccion, cantidad_sobrante, asignaciones
 
 
 def listar_resumenes_diarios():

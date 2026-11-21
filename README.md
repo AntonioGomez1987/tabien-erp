@@ -12,6 +12,7 @@ Python, diseño de software y desarrollo incremental.
 - Clientes y sedes.
 - Cuentas de cobro.
 - Despachos y pedidos pendientes.
+- Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
 - Persistencia local en JSON.
 
 ## Ejecutar el programa
@@ -45,6 +46,12 @@ Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSO
 Las producciones del mismo producto y día se muestran acumuladas en un solo
 resumen; cada orden de producción se conserva en el historial y comparte el lote
 diario del producto.
+
+Al registrar producción, las unidades se asignan primero a los pedidos pendientes
+más antiguos. El programa pregunta si ya se entregaron: al confirmar, guarda los
+despachos con lote y fecha; si aún no se entregaron, aparecen como **Listo para
+entregar** en la consulta de pendientes. El saldo que no alcanzó a producirse
+continúa como pendiente.
 
 Las cuentas de cobro y los despachos se irán migrando a esta
 estructura por etapas para mantener el programa utilizable durante el aprendizaje

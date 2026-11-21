@@ -38,3 +38,15 @@ Para restaurar, reemplazar ese archivo con la copia mientras el programa está c
 Productos, clientes, producción, inventario y pendientes ya están separados en
 estas capas. Cuentas de cobro y despachos todavía tienen partes de la lógica en
 archivos de raíz y se migrarán gradualmente.
+
+## Producción, pendientes y despacho
+
+La producción se asigna primero a los pedidos pendientes más antiguos. Cada pedido
+guarda las unidades listas agrupadas por lote, con fechas de fabricación y vencimiento.
+Luego la consola pregunta si esas unidades ya se entregaron. Si la respuesta es sí,
+se registra un despacho por pedido con el lote y la fecha indicada. Si la respuesta
+es no, se conservan como listas para entregar y se ven en la consulta de pendientes.
+La cantidad que no alcanzó a producirse permanece pendiente.
+
+Los registros anteriores a este cambio no contienen reserva por lote. Se leen como
+pedidos aún por producir según su saldo guardado; no se crean despachos retroactivos.

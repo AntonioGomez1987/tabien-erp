@@ -17,7 +17,3 @@ def registrar_pendiente(cuenta_cobro, producto, cantidad_pendiente):
 def buscar_pendientes_por_codigo(codigo):
     pendientes = pendiente_service.buscar_por_codigo(codigo)
     return [pendiente.a_diccionario() for pendiente in pendientes]
-
-
-def completar_pendientes(codigo, cantidad):
-    return pendiente_service.completar_pendientes(codigo, cantidad)

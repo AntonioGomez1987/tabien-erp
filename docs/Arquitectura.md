@@ -32,10 +32,12 @@ views/         Entrada y salida por consola
 ```
 
 Los flujos de productos, clientes, producción, inventario y pendientes ya siguen
-estas capas. Cuentas de cobro y despachos aún tienen lógica de consola y negocio
-mezclada en archivos de raíz; se migrarán uno por uno manteniendo el programa
-ejecutable entre etapas. `clientes.py`, `inventario.py` y `pendientes.py` conservan
-adaptadores temporales para los módulos que todavía los importan.
+estas capas. Durante la producción, el servicio asigna FIFO las unidades a pedidos
+pendientes y conserva la referencia del lote. El usuario confirma si se entregaron:
+el servicio de despachos registra esa salida y el pedido pasa a completado cuando
+no queda saldo por producir ni por entregar. Cuentas de cobro y despachos aún tienen
+partes de lógica en archivos de raíz; se migrarán gradualmente. `clientes.py`,
+`inventario.py` y `pendientes.py` conservan adaptadores donde siguen siendo necesarios.
 
 ## Persistencia actual
 
