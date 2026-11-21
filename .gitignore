@@ -4,6 +4,11 @@ venv/
 __pycache__/
 *.py[cod]
 
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+
 # Datos de operación y archivos temporales
 data/tabien.json
 data/*.tmp

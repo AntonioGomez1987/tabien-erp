@@ -9,7 +9,7 @@ esos cambios con todas las reglas del ERP.
 ## Flujo de una acción
 
 ```text
-Vista de consola → Controlador → Servicio → Modelo y Repositorio → JSON
+Vista de consola → Controlador → Servicio → Modelo y Repositorio → MySQL o JSON
 ```
 
 - **Vista:** muestra información y recoge entradas. No decide reglas del negocio.
@@ -17,7 +17,7 @@ Vista de consola → Controlador → Servicio → Modelo y Repositorio → JSON
 - **Servicio:** aplica las reglas del negocio y coordina el repositorio.
 - **Modelo:** representa un concepto del negocio y valida sus invariantes básicas.
 - **Repositorio:** consulta y guarda datos, sin pedir entradas ni imprimir mensajes.
-- **Persistencia:** `data/storage.py` carga y guarda las colecciones en JSON.
+- **Persistencia:** los repositorios usan MySQL o JSON según la etapa de migración.
 
 ## Estructura actual
 
@@ -45,12 +45,12 @@ de etiqueta para un despacho seleccionado.
 
 ## Persistencia actual
 
-Las colecciones se cargan desde `data/tabien.json`. Si el archivo no existe, el
-sistema usa el catálogo inicial de productos y empieza las demás colecciones vacías.
-Los repositorios guardan registros y los servicios de inventario y pendientes
-guardan también sus modificaciones. Los adaptadores de raíz se conservan para
-compatibilidad con imports históricos; `main.py` utiliza directamente los
-controladores.
+El catálogo de productos se guarda en MySQL. Clientes, cuentas, producción,
+inventario, despachos y pendientes continúan en `data/tabien.json` mientras se
+migran. Los repositorios y servicios conservan sus responsabilidades para que el
+cambio de persistencia no mezcle almacenamiento con reglas del negocio. Los
+adaptadores de raíz se conservan para compatibilidad con imports históricos;
+`main.py` utiliza directamente los controladores.
 
 ## Evolución
 

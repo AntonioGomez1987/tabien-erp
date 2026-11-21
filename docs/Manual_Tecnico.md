@@ -3,18 +3,18 @@
 ## Requisitos
 
 - Python 3.10 o superior.
-- No se requieren dependencias externas para la versión de consola.
+- Las dependencias están en `requirements.txt`.
 
 ## Ejecución
 
 Desde la carpeta raíz del proyecto, ejecutar `python main.py`.
 
-## Persistencia
+## Persistencia actual
 
-La aplicación guarda los productos, clientes, producciones, lotes de inventario,
-cuentas de cobro, despachos y pedidos pendientes en `data/tabien.json`. El archivo
-se crea al guardar el primer cambio. Si aún no existe, se carga el catálogo inicial
-de productos y las demás colecciones comienzan vacías.
+Clientes, producciones, lotes de inventario, cuentas de cobro, despachos y pedidos
+pendientes siguen en `data/tabien.json`. El archivo se crea al guardar el primer
+cambio. Si aún no existe, se carga el catálogo inicial de productos y las demás
+colecciones comienzan vacías. El catálogo de productos ya se guarda en MySQL.
 
 Los repositorios persisten los nuevos registros. Las operaciones que modifican
 cantidades de inventario o el estado de pedidos pendientes guardan también esos
@@ -34,6 +34,18 @@ Para restaurar, reemplazar ese archivo con la copia mientras el programa está c
 - `repositories/` concentra el acceso a las colecciones.
 - `data/data.py` carga y expone las colecciones compartidas.
 - `data/storage.py` lee y escribe el archivo JSON.
+
+## Conexión a MySQL
+
+La aplicación usa SQLAlchemy 2 y PyMySQL. La URL de conexión se lee desde `DATABASE_URL`
+en `.env`; no se guarda en el código ni se sube a Git. El usuario de aplicación tiene
+permisos locales sobre `tabien_erp`. `data/database.py` crea el motor y ofrece sesiones
+con transacciones que confirman los cambios cuando terminan correctamente y los revierten
+si ocurre un error.
+
+Para inicializar el esquema del catálogo desde el JSON local, ejecutar
+`python -m scripts.inicializar_mysql`. Para comprobar la conectividad desde el mismo
+intérprete configurado en PyCharm, ejecutar `python -m scripts.comprobar_conexion_db`.
 
 Productos, clientes, cuentas de cobro, producción, inventario, pendientes y despachos
 ya están separados en estas capas. `despachos.py` se conserva como adaptador de

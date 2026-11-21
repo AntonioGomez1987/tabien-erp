@@ -1,33 +1,39 @@
-from data.data import productos, guardar
+from sqlalchemy import func, select
+
+from data.database import abrir_sesion
+from models.db_models import ProductoDB
 
 
 def listar():
-    return productos
+    with abrir_sesion() as sesion:
+        registros = sesion.scalars(select(ProductoDB).order_by(ProductoDB.id)).all()
+        return [registro.a_diccionario() for registro in registros]
 
 
 def agregar(producto):
-    productos.append(producto)
-    guardar()
+    with abrir_sesion() as sesion:
+        registro = ProductoDB(**producto)
+        sesion.add(registro)
+        sesion.flush()
+        return registro.a_diccionario()
 
 
 def buscar_por_codigo(codigo):
+    codigo_buscado = codigo.strip().upper()
+    with abrir_sesion() as sesion:
+        registro = sesion.scalar(
+            select(ProductoDB).where(ProductoDB.codigo == codigo_buscado)
+        )
+        return registro.a_diccionario() if registro else None
 
-    for producto in productos:
 
-        if producto["codigo"] == codigo:
-            return producto
+def buscar_por_id(producto_id):
+    with abrir_sesion() as sesion:
+        registro = sesion.get(ProductoDB, int(producto_id))
+        return registro.a_diccionario() if registro else None
 
-    return None
-
-
-def buscar_por_id(id):
-
-    for producto in productos:
-
-        if producto["id"] == id:
-            return producto
-
-    return None
 
 def siguiente_id():
-    return max((producto["id"] for producto in productos), default=0) + 1
+    with abrir_sesion() as sesion:
+        ultimo_id = sesion.scalar(select(func.max(ProductoDB.id))) or 0
+        return ultimo_id + 1

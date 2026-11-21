@@ -15,18 +15,30 @@ Python, diseño de software y desarrollo incremental.
 - Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
 - Registro posterior de entregas parciales o completas desde el menú de pendientes.
 - Consulta de despachos por cuenta y datos de etiqueta por lote.
-- Persistencia local en JSON.
+- Persistencia mixta durante la migración: productos en MySQL y otros módulos en JSON.
 
 ## Ejecutar el programa
 
-Requiere Python 3.10 o superior. No necesita dependencias externas para la
-versión actual.
+Requiere Python 3.10 o superior. Las dependencias están en `requirements.txt`.
+El catálogo de productos ya usa MySQL; los demás módulos se están migrando por
+etapas y todavía guardan sus datos en JSON.
 
 Desde la carpeta del proyecto:
 
 ```bash
 python main.py
 ```
+
+Para instalar dependencias y preparar la primera tabla en MySQL:
+
+```bash
+python -m pip install -r requirements.txt
+python -m scripts.inicializar_mysql
+python -m scripts.comprobar_conexion_db
+```
+
+La conexión se configura en `.env`, creado a partir de `.env.example`. Ese archivo
+contiene una credencial local y está excluido de Git.
 
 ## Arquitectura
 
@@ -35,7 +47,7 @@ pendientes y despachos ya están
 separados en estas capas:
 
 ```text
-Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSON
+Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia
 ```
 
 - `views/`: interacción por consola.
@@ -43,7 +55,7 @@ Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia JSO
 - `services/`: reglas del negocio.
 - `models/`: conceptos del dominio.
 - `repositories/`: acceso a los datos.
-- `data/`: colecciones y persistencia en `data/tabien.json`.
+- `data/`: configuración de MySQL y persistencia JSON de módulos aún no migrados.
 - `docs/`: arquitectura, decisiones y manuales.
 
 Las producciones del mismo producto y día se muestran acumuladas en un solo

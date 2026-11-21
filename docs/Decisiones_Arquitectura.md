@@ -172,3 +172,15 @@ Separar el registro y consulta de despachos por capas.
 `Despacho` representa la salida de producto por lote. El servicio concentra el registro
 y las consultas; el repositorio accede a la colección persistida; el controlador y la
 vista gestionan la lista general, búsqueda por cuenta y visualización de etiqueta.
+
+## DA-012
+
+### Título
+
+Iniciar la migración gradual de persistencia a MySQL.
+
+### Decisión
+
+Usar SQLAlchemy 2 con PyMySQL, una URL local en `.env` y sesiones con transacciones.
+El catálogo de productos es el primer repositorio migrado; los demás repositorios
+siguen con JSON hasta migrar sus respectivos flujos y validar sus datos.
