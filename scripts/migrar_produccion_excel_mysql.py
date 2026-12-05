@@ -13,10 +13,6 @@ from models.db_models import LoteInventarioDB, ProductoDB, ProduccionDB
 from services.produccion_service import generar_lote
 
 
-PRIMERA_ORDEN = 1
-ULTIMA_ORDEN = 110
-
-
 def _fecha_excel(valor, referencia):
     if isinstance(valor, datetime):
         return valor.date()
@@ -62,7 +58,7 @@ def _cargar_filas_entrada(hoja, dias_por_codigo):
         if not isinstance(orden, (int, float)) or not codigo:
             continue
         orden = _entero(orden, f"Entradas!B{fila}")
-        if not PRIMERA_ORDEN <= orden <= ULTIMA_ORDEN:
+        if orden <= 0:
             continue
 
         codigo = str(codigo).strip().upper()
@@ -98,14 +94,9 @@ def _cargar_filas_entrada(hoja, dias_por_codigo):
         lotes_producidos.add((codigo, lote))
         ordenes_encontradas.add(orden)
 
-    faltantes = set(range(PRIMERA_ORDEN, ULTIMA_ORDEN + 1)) - ordenes_encontradas
-    if faltantes:
-        raise ValueError(
-            "Faltan órdenes en Entradas dentro del rango solicitado: "
-            + ", ".join(map(str, sorted(faltantes)))
-            + "."
-        )
-    return producciones, lotes_producidos, avisos_lotes
+    if not ordenes_encontradas:
+        raise ValueError("No se encontraron registros de producción válidos en Entradas.")
+    return producciones, lotes_producidos, avisos_lotes, min(ordenes_encontradas), max(ordenes_encontradas)
 
 
 def _cargar_saldo_inventario(hoja, dias_por_codigo, lotes_producidos):
@@ -138,7 +129,7 @@ def _cargar_saldo_inventario(hoja, dias_por_codigo, lotes_producidos):
         if (codigo, lote) not in lotes_producidos:
             raise ValueError(
                 f"El lote {lote} de Inventario!C{fila} no tiene una producción "
-                "correspondiente en las órdenes 1 a 110 de Entradas."
+                "correspondiente en la hoja Entradas."
             )
 
         clave = (codigo, lote)
@@ -185,14 +176,27 @@ def leer_excel(ruta_excel, productos_catalogo):
             producto["codigo"]: producto["dias_vencimiento"]
             for producto in productos_catalogo
         }
-        producciones, lotes_producidos, avisos_entrada = _cargar_filas_entrada(
+        (
+            producciones,
+            lotes_producidos,
+            avisos_entrada,
+            primera_orden,
+            ultima_orden,
+        ) = _cargar_filas_entrada(
             libro["Entradas"], dias_por_codigo
         )
         lotes_inventario, avisos_inventario = _cargar_saldo_inventario(
             libro["Inventario"], dias_por_codigo, lotes_producidos
         )
         ultima_cuenta = _ultima_cuenta(libro["Salidas"])
-        return producciones, lotes_inventario, ultima_cuenta, avisos_entrada | avisos_inventario
+        return (
+            producciones,
+            lotes_inventario,
+            ultima_cuenta,
+            avisos_entrada | avisos_inventario,
+            primera_orden,
+            ultima_orden,
+        )
     finally:
         libro.close()
 
@@ -214,7 +218,14 @@ def importar(ruta_excel, reemplazar_existentes=False):
             for producto in productos
         ]
 
-    producciones, inventario, ultima_cuenta, avisos_lotes = leer_excel(
+    (
+        producciones,
+        inventario,
+        ultima_cuenta,
+        avisos_lotes,
+        primera_orden,
+        ultima_orden,
+    ) = leer_excel(
         ruta_excel,
         productos_catalogo,
     )
@@ -238,7 +249,7 @@ def importar(ruta_excel, reemplazar_existentes=False):
         sesion.add_all(inventario)
 
     print("Producción e inventario inicial importados desde el Excel.")
-    print(f"Órdenes de producción incluidas: {PRIMERA_ORDEN} a {ULTIMA_ORDEN}.")
+    print(f"Órdenes de producción incluidas: {primera_orden} a {ultima_orden}.")
     print(f"Registros de producción: {len(producciones)}.")
     print(f"Lotes de inventario: {len(inventario)}.")
     print(
@@ -253,7 +264,7 @@ def importar(ruta_excel, reemplazar_existentes=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Carga Entradas 1–110 y el saldo inicial de Inventario desde Excel."
+        description="Carga el historial de Entradas y el saldo inicial de Inventario desde Excel."
     )
     parser.add_argument("archivo_excel", help="Ruta del libro .xlsm de operación")
     parser.add_argument(

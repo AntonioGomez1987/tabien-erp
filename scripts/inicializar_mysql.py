@@ -180,9 +180,26 @@ def importar(ruta_excel, reemplazar_catalogos=False):
     print(f"Días de vencimiento asignados según la fórmula de inventario del libro: {DÍAS_VENCIMIENTO}.")
 
 
+def crear_solo_esquema():
+    """Crea las tablas sin necesitar un catálogo Excel."""
+    Base.metadata.create_all(bind=obtener_engine())
+    print("Esquema MySQL creado. Puedes registrar productos y clientes desde el menú.")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Importa los catálogos oficiales desde Excel a MySQL.")
-    parser.add_argument("archivo_excel", help="Ruta del libro .xlsm que contiene Productos y Clientes")
+    parser = argparse.ArgumentParser(
+        description="Crea el esquema MySQL y, opcionalmente, importa catálogos desde Excel."
+    )
+    parser.add_argument(
+        "archivo_excel",
+        nargs="?",
+        help="ruta del libro .xlsm con las hojas Productos y Clientes",
+    )
+    parser.add_argument(
+        "--solo-esquema",
+        action="store_true",
+        help="crea las tablas sin importar datos desde Excel",
+    )
     parser.add_argument(
         "--reemplazar-catalogos",
         action="store_true",
@@ -190,6 +207,13 @@ def main():
     )
     argumentos = parser.parse_args()
     try:
+        if argumentos.solo_esquema:
+            if argumentos.archivo_excel or argumentos.reemplazar_catalogos:
+                parser.error("--solo-esquema no se combina con Excel ni con --reemplazar-catalogos.")
+            crear_solo_esquema()
+            return
+        if not argumentos.archivo_excel:
+            parser.error("Indica un libro Excel o usa --solo-esquema.")
         importar(argumentos.archivo_excel, argumentos.reemplazar_catalogos)
     except Exception as error:
         parser.exit(1, f"Error al importar catálogos: {error}\n")

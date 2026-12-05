@@ -51,9 +51,9 @@ estos catálogos.
 Las cuentas de cobro, los despachos y los pendientes continúan en `data/tabien.json`
 mientras se migran. Producción e inventario por lotes ya usan MySQL. Los repositorios
 y servicios conservan sus responsabilidades para que el cambio de persistencia no mezcle
-almacenamiento con reglas del negocio. Los adaptadores de raíz se conservan para
-compatibilidad con imports históricos;
-`main.py` utiliza directamente los controladores.
+almacenamiento con reglas del negocio. `main.py` es el punto de entrada en la raíz y
+llama directamente a los controladores; los adaptadores de compatibilidad anteriores
+se retiraron.
 
 ## Evolución
 

@@ -11,10 +11,9 @@ Desde la carpeta raíz del proyecto, ejecutar `python main.py`.
 
 ## Persistencia actual
 
-La producción y los lotes de inventario ya se guardan en MySQL. La carga inicial se
-hace con las órdenes 1 a 110 de `Entradas` y el saldo actual de `Inventario`, que en
-este libro corresponde a las salidas hasta `CDC0518`. No se migran los registros de
-producción del JSON. Cuentas de
+La producción y los lotes de inventario ya se guardan en MySQL. La importación inicial
+puede leer las órdenes disponibles en la hoja `Entradas` y el saldo actual de la hoja
+`Inventario`. No se migran los registros de producción del JSON. Cuentas de
 cobro, despachos y pedidos pendientes siguen en JSON mientras se migran. Los catálogos
 de productos, clientes y sedes también se guardan en MySQL.
 
@@ -51,8 +50,11 @@ ejecutar una sola vez desde la raíz del proyecto:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m scripts.inicializar_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-catalogos
+python -m scripts.inicializar_mysql "/ruta/a/tu_libro.xlsm" --reemplazar-catalogos
 ```
+
+Para crear solo las tablas y empezar con datos ficticios, usa
+`python -m scripts.inicializar_mysql --solo-esquema`.
 
 El comando solo permite reemplazar esos catálogos si no hay otras tablas en la base.
 Agrupa las sedes por NIT; cuando falta el NIT o aparece como `0`, agrupa por razón
@@ -64,14 +66,15 @@ Para comprobar la conectividad desde el intérprete de PyCharm, ejecutar
 
 El inicializador de MySQL crea las tablas del esquema. La importación de producción
 y saldo inicial se ejecuta con `python -m scripts.migrar_produccion_excel_mysql
-"/ruta/al/CDC0001.xlsm" --reemplazar-produccion-inventario`. El script conserva las
+"/ruta/a/tu_libro.xlsm" --reemplazar-produccion-inventario`. El script conserva las
 cantidades del libro y regenera los lotes con la regla de producción del ERP. Las
 salidas históricas sirven para establecer el saldo inicial; las nuevas cuentas de
 cobro descuentan el inventario desde la aplicación.
 
 Productos, clientes, cuentas de cobro, producción, inventario, pendientes y despachos
-ya están separados en estas capas. `despachos.py` se conserva como adaptador de
-compatibilidad; `main.py` llama directamente a su controlador.
+ya están separados en estas capas. `main.py` permanece en la raíz como punto de
+entrada y llama directamente a los controladores. Los adaptadores antiguos de la raíz
+se retiraron después de confirmar que el programa no los importa.
 
 ## Cuentas de cobro
 
@@ -80,8 +83,6 @@ controlador coordina la selección y solicita al servicio preparar la cuenta. El
 valida el detalle y el total; se muestra un resumen antes de confirmar. Al guardar, el
 servicio registra la cuenta, descuenta el inventario por FIFO y registra como pendiente
 cualquier cantidad que no pudo salir. La fecha debe ingresarse como DD/MM/AAAA.
-`cuentas_cobro.py` queda como adaptador para
-mantener compatible el import histórico; `main.py` ya llama al controlador.
 
 Las fechas de cuenta, producción y entrega se validan con dos dígitos para el día,
 dos para el mes y cuatro para el año. También se rechazan fechas que no existen en

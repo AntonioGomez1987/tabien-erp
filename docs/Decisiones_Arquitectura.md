@@ -216,9 +216,10 @@ Guardar producción y saldos de inventario en MySQL.
 
 ### Decisión
 
-Los repositorios de producción e inventario usan SQLAlchemy. La carga oficial de
-producción parte de `Entradas`, órdenes 1 a 110; el saldo inicial se lee de la hoja
-`Inventario` después de las salidas hasta `CDC0518`. Los datos del JSON no se importan.
+Los repositorios de producción e inventario usan SQLAlchemy. La carga de producción
+lee las órdenes disponibles en `Entradas`; el saldo inicial se lee de la hoja
+`Inventario`, que refleja las salidas registradas en el libro al momento de la
+importación. Los datos del JSON no se importan.
 Los lotes se identifican por código de producto y lote, y mantienen su orden de
 creación para el despacho FIFO.
 
@@ -229,6 +230,25 @@ registros que ya estaban en la consola.
 
 ### Consecuencias
 
-Producción e inventario pasan a MySQL. La importación conserva las órdenes 1 a 110,
-genera los lotes mediante la misma regla que usa el ERP y usa el saldo calculado en
-Excel como inventario inicial.
+Producción e inventario pasan a MySQL. La importación conserva las órdenes válidas,
+genera los lotes mediante la misma regla que usa el ERP y usa el saldo de Excel como
+inventario inicial.
+
+## DA-013
+
+### Título
+
+Retirar adaptadores antiguos de la raíz.
+
+### Decisión
+
+Una vez que `main.py` y los demás módulos llamaron directamente a controladores,
+servicios y repositorios, se eliminaron los adaptadores `clientes.py`,
+`cuentas_cobro.py`, `despachos.py`, `inventario.py`, `menu.py`, `pendientes.py` y
+`productos.py`. También se eliminó `facturas.py`, que solo contenía funciones vacías.
+`main.py` se mantiene como punto de entrada.
+
+### Motivo
+
+Reducir archivos duplicados en la raíz y evitar confundirlos con las capas activas,
+sin cambiar el flujo que ejecuta la aplicación.

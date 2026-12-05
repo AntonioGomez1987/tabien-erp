@@ -13,6 +13,16 @@ __pycache__/
 data/tabien.json
 data/*.tmp
 
+# Archivos de operación que pueden contener información del negocio o de clientes
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+data/*.csv
+*.db
+*.sqlite
+*.sqlite3
+
 # Configuración local de PyCharm y macOS
 .idea/
 .idea/workspace.xml

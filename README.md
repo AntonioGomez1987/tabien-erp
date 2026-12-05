@@ -1,108 +1,158 @@
 # TABien ERP
 
-Sistema de consola en Python para apoyar la producción y comercialización de
-empanadas. El proyecto combina una necesidad operativa con el aprendizaje de
-Python, diseño de software y desarrollo incremental.
+ERP de consola para registrar y consultar procesos de un pequeño negocio de
+producción y venta de empanadas. Se desarrolla como proyecto de aprendizaje y
+portafolio personal.
 
-## Funcionalidades
+> El repositorio contiene el código de la aplicación, no el libro de Excel ni datos
+> operativos del negocio. Para practicar, cada integrante puede crear productos y
+> clientes ficticios desde el menú.
 
-- Catálogo de productos.
-- Registro de producción y lotes.
-- Inventario con despacho FIFO.
-- Clientes y sedes.
-- Cuentas de cobro con selección de cliente, sede, productos y forma de pago.
-- Despachos y pedidos pendientes.
-- Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
-- Registro posterior de entregas parciales o completas desde el menú de pendientes.
-- Consulta de despachos por cuenta y datos de etiqueta por lote.
-- Persistencia mixta durante la migración: catálogos, producción e inventario en MySQL;
-  cuentas de cobro, despachos y pendientes continúan en JSON.
+## Qué incluye
 
-## Ejecutar el programa
+- Registro y consulta de productos, producción y lotes.
+- Inventario por lote, con descuento FIFO al registrar una cuenta de cobro.
+- Clientes y sedes de entrega.
+- Cuentas de cobro, despachos y pedidos pendientes.
+- Entregas completas o parciales de pedidos que ya están listos.
 
-Requiere Python 3.10 o superior. Las dependencias están en `requirements.txt`.
-Los catálogos oficiales de productos, clientes y sedes se importan desde el Excel a
-MySQL. Los datos de prueba que quedaron en el JSON no se usan como catálogo.
-Producción e inventario ya guardan sus datos en MySQL. Cuentas de cobro, despachos y
-pendientes siguen en JSON mientras se migran por etapas.
-
-Desde la carpeta del proyecto:
-
-```bash
-python main.py
-```
-
-Para instalar dependencias y configurar los catálogos iniciales en MySQL:
-
-```bash
-python -m pip install -r requirements.txt
-python -m scripts.inicializar_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-catalogos
-python -m scripts.comprobar_conexion_db
-```
-
-La opción `--reemplazar-catalogos` elimina únicamente las tablas `productos`,
-`clientes` y `sedes` existentes antes de cargarlas desde el Excel. Se usa una sola
-vez para sustituir los catálogos de prueba que ya estaban en MySQL.
-
-El esquema también incluye producción e inventario en MySQL. La importación inicial
-lee las órdenes 1 a 110 de `Entradas` y toma el saldo disponible de la hoja `Inventario`,
-calculado con las salidas hasta la cuenta `CDC0518`. Los registros de prueba del JSON
-no son el origen de esa carga.
-
-Para cargar o reemplazar esa información inicial:
-
-```bash
-python -m scripts.migrar_produccion_excel_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-produccion-inventario
-```
-
-El comando genera los lotes con la misma regla que usa el registro de producción y
-conserva el saldo calculado por el Excel. Solo debe ejecutarse para cargar o sustituir
-el conjunto inicial de producción e inventario.
-
-La conexión se configura en `.env`, creado a partir de `.env.example`. Ese archivo
-contiene una credencial local y está excluido de Git.
+La aplicación funciona por consola. **FastAPI, el dashboard y las funciones de IA
+son objetivos futuros; todavía no forman parte de esta versión.**
 
 ## Arquitectura
 
-Los flujos de productos, clientes, cuentas de cobro, producción, inventario,
-pendientes y despachos ya están
-separados en estas capas:
-
 ```text
-Vista → Controlador → Servicio → Modelo y Repositorio → Persistencia
+main.py → controllers → services → models y repositories → MySQL o JSON
 ```
 
-- `views/`: interacción por consola.
-- `controllers/`: coordinación de las acciones.
-- `services/`: reglas del negocio.
-- `models/`: conceptos del dominio.
-- `repositories/`: acceso a los datos.
-- `data/`: configuración de MySQL y persistencia JSON de módulos aún no migrados.
-- `docs/`: arquitectura, decisiones y manuales.
+- `main.py`: punto de entrada y menú de la aplicación.
+- `controllers/`: coordinan una acción solicitada desde el menú.
+- `services/`: aplican las reglas del negocio.
+- `models/`: representan los conceptos y validaciones del dominio.
+- `repositories/`: leen y guardan información.
+- `views/`: muestran opciones y recogen datos por consola.
+- `data/`: conexión a MySQL y soporte JSON para los módulos aún no migrados.
+- `scripts/`: preparación de la base e importadores opcionales de Excel.
+- `docs/`: manuales y decisiones de arquitectura.
 
-Las producciones del mismo producto y día se muestran acumuladas en un solo
-resumen; cada orden de producción se conserva en el historial y comparte el lote
-diario del producto.
+### Persistencia actual
 
-Al registrar producción, las unidades se asignan primero a los pedidos pendientes
-más antiguos. El programa pregunta si ya se entregaron: al confirmar, guarda los
-despachos con lote y fecha; si aún no se entregaron, aparecen como **Listo para
-entregar** en la consulta de pendientes. El saldo que no alcanzó a producirse
-continúa como pendiente.
+| Información | Dónde se guarda |
+| --- | --- |
+| Productos, clientes y sedes | MySQL |
+| Producción e inventario por lotes | MySQL |
+| Cuentas de cobro, despachos y pendientes | JSON local |
 
-Si la entrega ocurre después, la opción **Registrar entrega de pedido listo** permite
-seleccionar el pedido y lote, indicar cuántas unidades se entregan y registrar la fecha.
+La aplicación está en una migración gradual a MySQL. No se debe asumir que todos los
+módulos ya comparten una misma base de datos.
 
-Las cuentas de cobro y los despachos ya usan el flujo por capas. Algunos archivos de
-la raíz se conservan como adaptadores para mantener compatibilidad con imports antiguos.
+## Requisitos
 
-## Ruta del proyecto
+- Python 3.10 o superior.
+- MySQL 8 o superior, ejecutándose localmente o en un servidor al que tengas acceso.
+- Git.
 
-1. Consolidar la aplicación de consola y completar la separación por capas.
-2. Migrar la persistencia a MySQL.
-3. Exponer los casos de uso mediante FastAPI.
-4. Crear un dashboard.
-5. Evaluar funciones de IA sobre los procesos y datos del ERP.
+## Instalación desde cero
 
-Consulta `docs/` para conocer el modelo del negocio, las decisiones de arquitectura
-y la documentación técnica.
+### 1. Clonar el repositorio y crear un entorno virtual
+
+```bash
+git clone https://github.com/AntonioGomez1987/tabien-erp.git
+cd tabien-erp
+python -m venv .venv
+```
+
+Activar el entorno virtual:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+```
+
+Instalar dependencias:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 2. Crear una base de datos local
+
+Conéctate a MySQL con una cuenta administradora y crea una base y un usuario para
+esta aplicación. Cambia la contraseña de ejemplo por una propia:
+
+```sql
+CREATE DATABASE tabien_erp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'tabien_app'@'127.0.0.1' IDENTIFIED BY 'elige_una_contrasena_local';
+GRANT ALL PRIVILEGES ON tabien_erp.* TO 'tabien_app'@'127.0.0.1';
+```
+
+### 3. Configurar la conexión
+
+Crea tu archivo local `.env` a partir de la plantilla:
+
+```bash
+# macOS / Linux
+cp .env.example .env
+
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+Edita `DATABASE_URL` en `.env` y reemplaza la contraseña de ejemplo por la que
+configuraste en MySQL. **No compartas ni subas `.env` a GitHub.**
+
+### 4. Crear las tablas e iniciar
+
+Para empezar con una base vacía y usar datos ficticios:
+
+```bash
+python -m scripts.inicializar_mysql --solo-esquema
+python main.py
+```
+
+Desde el menú registra un producto de prueba con la opción **12** y un cliente de
+prueba con la opción **8**. Después puedes recorrer el flujo: producción (**2**),
+inventario (**4**), cuenta de cobro (**10**) y despachos o pendientes (**6**, **7**).
+
+## Importar datos propios desde Excel (opcional)
+
+El repositorio no incluye el libro de Excel del negocio. Si tienes un libro propio
+con las hojas requeridas, puedes importarlo localmente. No agregues ese archivo al
+repositorio: puede contener clientes, sedes, ventas u otra información privada.
+
+En una base de datos nueva, importa primero los catálogos y luego producción e
+inventario:
+
+```bash
+python -m scripts.inicializar_mysql "/ruta/a/tu_libro.xlsm" --reemplazar-catalogos
+python -m scripts.migrar_produccion_excel_mysql "/ruta/a/tu_libro.xlsm" --reemplazar-produccion-inventario
+```
+
+Estos comandos reemplazan los datos de sus respectivas tablas. Úsalos solo en una
+base que puedas reinicializar o cuyos datos ya hayas respaldado. El libro debe tener
+las hojas `Productos`, `Clientes`, `Entradas`, `Inventario` y `Salidas` con las
+columnas que esperan los importadores.
+
+## Comprobación de la conexión
+
+```bash
+python -m scripts.comprobar_conexion_db
+```
+
+## Colaborar sin cambiar la versión principal
+
+Clonar o descargar el repositorio no da permiso de escritura sobre el original. Para
+proponer cambios, trabaja en una rama o en un fork y revisa los cambios antes de
+integrarlos en `main`. No compartas credenciales, el archivo `.env`, bases de datos,
+exportaciones JSON ni libros de operación.
+
+La licencia del proyecto aún no está definida; debe acordarse entre sus autores
+antes de autorizar otros usos.
+
+## Documentación
+
+Consulta `docs/Arquitectura.md`, `docs/Manual_Tecnico.md`, `docs/Manual_Usuario.md`,
+`docs/Modelo_Negocio.md` y `docs/Roadmap.md` para más detalles.
