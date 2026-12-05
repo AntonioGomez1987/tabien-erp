@@ -15,13 +15,16 @@ Python, diseño de software y desarrollo incremental.
 - Asignación FIFO de producción a pedidos: quedan listos para entregar hasta confirmar el despacho.
 - Registro posterior de entregas parciales o completas desde el menú de pendientes.
 - Consulta de despachos por cuenta y datos de etiqueta por lote.
-- Persistencia mixta durante la migración: productos en MySQL y otros módulos en JSON.
+- Persistencia mixta durante la migración: catálogos, producción e inventario en MySQL;
+  cuentas de cobro, despachos y pendientes continúan en JSON.
 
 ## Ejecutar el programa
 
 Requiere Python 3.10 o superior. Las dependencias están en `requirements.txt`.
-El catálogo de productos ya usa MySQL; los demás módulos se están migrando por
-etapas y todavía guardan sus datos en JSON.
+Los catálogos oficiales de productos, clientes y sedes se importan desde el Excel a
+MySQL. Los datos de prueba que quedaron en el JSON no se usan como catálogo.
+Producción e inventario ya guardan sus datos en MySQL. Cuentas de cobro, despachos y
+pendientes siguen en JSON mientras se migran por etapas.
 
 Desde la carpeta del proyecto:
 
@@ -29,13 +32,32 @@ Desde la carpeta del proyecto:
 python main.py
 ```
 
-Para instalar dependencias y preparar la primera tabla en MySQL:
+Para instalar dependencias y configurar los catálogos iniciales en MySQL:
 
 ```bash
 python -m pip install -r requirements.txt
-python -m scripts.inicializar_mysql
+python -m scripts.inicializar_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-catalogos
 python -m scripts.comprobar_conexion_db
 ```
+
+La opción `--reemplazar-catalogos` elimina únicamente las tablas `productos`,
+`clientes` y `sedes` existentes antes de cargarlas desde el Excel. Se usa una sola
+vez para sustituir los catálogos de prueba que ya estaban en MySQL.
+
+El esquema también incluye producción e inventario en MySQL. La importación inicial
+lee las órdenes 1 a 110 de `Entradas` y toma el saldo disponible de la hoja `Inventario`,
+calculado con las salidas hasta la cuenta `CDC0518`. Los registros de prueba del JSON
+no son el origen de esa carga.
+
+Para cargar o reemplazar esa información inicial:
+
+```bash
+python -m scripts.migrar_produccion_excel_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-produccion-inventario
+```
+
+El comando genera los lotes con la misma regla que usa el registro de producción y
+conserva el saldo calculado por el Excel. Solo debe ejecutarse para cargar o sustituir
+el conjunto inicial de producción e inventario.
 
 La conexión se configura en `.env`, creado a partir de `.env.example`. Ese archivo
 contiene una credencial local y está excluido de Git.

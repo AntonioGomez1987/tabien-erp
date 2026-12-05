@@ -41,7 +41,9 @@ def mostrar_clientes(clientes):
         print("Sedes:")
         for sede in cliente.sedes:
             print(f" - {sede.nombre}")
-            print(f"   Dirección: {sede.direccion}")
+            print(f"   Dirección: {sede.direccion or 'Sin registrar en el Excel'}")
+            if sede.telefono:
+                print(f"   Teléfono de la sede: {sede.telefono}")
         print("----------------------------")
 
 

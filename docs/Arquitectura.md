@@ -45,11 +45,14 @@ de etiqueta para un despacho seleccionado.
 
 ## Persistencia actual
 
-El catálogo de productos se guarda en MySQL. Clientes, cuentas, producción,
-inventario, despachos y pendientes continúan en `data/tabien.json` mientras se
-migran. Los repositorios y servicios conservan sus responsabilidades para que el
-cambio de persistencia no mezcle almacenamiento con reglas del negocio. Los
-adaptadores de raíz se conservan para compatibilidad con imports históricos;
+Los catálogos oficiales de productos y clientes, incluidas sus sedes, se importan
+desde el Excel de operación y se guardan en MySQL. El JSON ya no es fuente para
+estos catálogos.
+Las cuentas de cobro, los despachos y los pendientes continúan en `data/tabien.json`
+mientras se migran. Producción e inventario por lotes ya usan MySQL. Los repositorios
+y servicios conservan sus responsabilidades para que el cambio de persistencia no mezcle
+almacenamiento con reglas del negocio. Los adaptadores de raíz se conservan para
+compatibilidad con imports históricos;
 `main.py` utiliza directamente los controladores.
 
 ## Evolución

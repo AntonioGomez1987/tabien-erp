@@ -11,19 +11,21 @@ Desde la carpeta raíz del proyecto, ejecutar `python main.py`.
 
 ## Persistencia actual
 
-Clientes, producciones, lotes de inventario, cuentas de cobro, despachos y pedidos
-pendientes siguen en `data/tabien.json`. El archivo se crea al guardar el primer
-cambio. Si aún no existe, se carga el catálogo inicial de productos y las demás
-colecciones comienzan vacías. El catálogo de productos ya se guarda en MySQL.
+La producción y los lotes de inventario ya se guardan en MySQL. La carga inicial se
+hace con las órdenes 1 a 110 de `Entradas` y el saldo actual de `Inventario`, que en
+este libro corresponde a las salidas hasta `CDC0518`. No se migran los registros de
+producción del JSON. Cuentas de
+cobro, despachos y pedidos pendientes siguen en JSON mientras se migran. Los catálogos
+de productos, clientes y sedes también se guardan en MySQL.
 
-Los repositorios persisten los nuevos registros. Las operaciones que modifican
-cantidades de inventario o el estado de pedidos pendientes guardan también esos
-cambios. La escritura usa un archivo temporal y luego reemplaza el JSON para reducir
-el riesgo de dejar un archivo incompleto si la aplicación se interrumpe durante el
-guardado.
+Los repositorios que todavía usan JSON guardan cuentas de cobro, despachos y
+pendientes. La escritura usa un archivo temporal y luego reemplaza el JSON para
+reducir el riesgo de dejar un archivo incompleto si la aplicación se interrumpe
+durante el guardado. La producción y el inventario se escriben en MySQL.
 
-Para hacer una copia de seguridad, cerrar el programa y copiar `data/tabien.json`.
-Para restaurar, reemplazar ese archivo con la copia mientras el programa está cerrado.
+`data/tabien.json` todavía contiene datos de etapas anteriores. Para producción e
+inventario, MySQL es el almacenamiento activo; el historial del JSON no se usa como
+origen de la importación oficial.
 
 ## Estructura
 
@@ -43,9 +45,29 @@ permisos locales sobre `tabien_erp`. `data/database.py` crea el motor y ofrece s
 con transacciones que confirman los cambios cuando terminan correctamente y los revierten
 si ocurre un error.
 
-Para inicializar el esquema del catálogo desde el JSON local, ejecutar
-`python -m scripts.inicializar_mysql`. Para comprobar la conectividad desde el mismo
-intérprete configurado en PyCharm, ejecutar `python -m scripts.comprobar_conexion_db`.
+Los catálogos oficiales se leen de las hojas `Productos` y `Clientes` del Excel, en
+modo de solo lectura. Para reemplazar los datos de prueba que ya están en MySQL,
+ejecutar una sola vez desde la raíz del proyecto:
+
+```bash
+python -m pip install -r requirements.txt
+python -m scripts.inicializar_mysql "/ruta/al/CDC0001.xlsm" --reemplazar-catalogos
+```
+
+El comando solo permite reemplazar esos catálogos si no hay otras tablas en la base.
+Agrupa las sedes por NIT; cuando falta el NIT o aparece como `0`, agrupa por razón
+social y almacena el NIT vacío. Los teléfonos se conservan por sede y las direcciones
+quedan vacías porque el Excel no las contiene. Los productos incompletos se omiten.
+El plazo de vencimiento se fija en 50 días, según la fórmula de inventario del libro.
+Para comprobar la conectividad desde el intérprete de PyCharm, ejecutar
+`python -m scripts.comprobar_conexion_db`.
+
+El inicializador de MySQL crea las tablas del esquema. La importación de producción
+y saldo inicial se ejecuta con `python -m scripts.migrar_produccion_excel_mysql
+"/ruta/al/CDC0001.xlsm" --reemplazar-produccion-inventario`. El script conserva las
+cantidades del libro y regenera los lotes con la regla de producción del ERP. Las
+salidas históricas sirven para establecer el saldo inicial; las nuevas cuentas de
+cobro descuentan el inventario desde la aplicación.
 
 Productos, clientes, cuentas de cobro, producción, inventario, pendientes y despachos
 ya están separados en estas capas. `despachos.py` se conserva como adaptador de

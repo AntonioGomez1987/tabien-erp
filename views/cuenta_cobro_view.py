@@ -14,7 +14,8 @@ def solicitar_id_cliente():
 def mostrar_sedes(cliente):
     print("\n===== SELECCIONAR SEDE =====\n")
     for indice, sede in enumerate(cliente.sedes, start=1):
-        print(f"{indice}. {sede.nombre} — {sede.direccion}")
+        direccion = sede.direccion or "Dirección no registrada"
+        print(f"{indice}. {sede.nombre} — {direccion}")
 
 
 def solicitar_numero_sede():

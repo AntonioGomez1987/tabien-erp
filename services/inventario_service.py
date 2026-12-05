@@ -57,8 +57,9 @@ def descontar_inventario(cuenta_cobro, producto):
             lote,
             cantidad_despachada,
         )
-        lote["cantidad"] = cantidad_disponible - cantidad_despachada
-        inventario_repository.guardar_cambios()
+        inventario_repository.actualizar_cantidad(
+            lote["id"], cantidad_disponible - cantidad_despachada
+        )
         cantidad_pendiente -= cantidad_despachada
 
         if cantidad_pendiente == 0:

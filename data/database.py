@@ -1,4 +1,4 @@
-"""Configuración de SQLAlchemy para la futura persistencia en MySQL."""
+"""Configuración de SQLAlchemy para la persistencia MySQL del ERP."""
 
 import os
 from contextlib import contextmanager

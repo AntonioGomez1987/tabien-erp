@@ -2,33 +2,7 @@ from data.storage import cargar_datos, guardar_datos
 
 
 _datos_iniciales = {
-    "productos": [
-
-    {
-        "id": 1,
-        "codigo": "ET001",
-        "nombre": "Empanada Capress",
-        "precio": 3400,
-        "dias_vencimiento": 50
-    },
-
-    {
-        "id": 2,
-        "codigo": "EC002",
-        "nombre": "Empanada Carne",
-        "precio": 3900,
-        "dias_vencimiento": 50
-    },
-
-    {
-        "id": 3,
-        "codigo": "EP003",
-        "nombre": "Empanada Pollo",
-        "precio": 3900,
-        "dias_vencimiento": 50
-    }
-
-    ],
+    "productos": [],
     "clientes": [],
     "producciones": [],
     "inventario": [],

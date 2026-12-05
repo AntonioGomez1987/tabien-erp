@@ -182,5 +182,53 @@ Iniciar la migración gradual de persistencia a MySQL.
 ### Decisión
 
 Usar SQLAlchemy 2 con PyMySQL, una URL local en `.env` y sesiones con transacciones.
-El catálogo de productos es el primer repositorio migrado; los demás repositorios
-siguen con JSON hasta migrar sus respectivos flujos y validar sus datos.
+Los catálogos, producción e inventario ya están migrados; los demás flujos siguen con
+JSON hasta migrar sus respectivos repositorios y validar sus datos.
+
+## DA-007
+
+### Título
+
+Importar los catálogos oficiales desde el Excel de operación.
+
+### Decisión
+
+Los productos, clientes y sedes iniciales se cargan desde las hojas `Productos` y
+`Clientes` del libro Excel. Los datos de prueba del JSON no se migran a MySQL. Los
+clientes con NIT se agrupan por NIT; si no hay NIT válido, se agrupan por razón social.
+
+### Motivo
+
+El Excel es el catálogo operativo real y el JSON contiene registros creados durante
+las pruebas de desarrollo.
+
+### Consecuencias
+
+Las direcciones quedan vacías cuando el libro no las proporciona; los teléfonos se
+conservan en cada sede. El importador requiere `openpyxl` y el reemplazo de datos
+existentes exige la opción explícita `--reemplazar-catalogos`.
+
+## DA-008
+
+### Título
+
+Guardar producción y saldos de inventario en MySQL.
+
+### Decisión
+
+Los repositorios de producción e inventario usan SQLAlchemy. La carga oficial de
+producción parte de `Entradas`, órdenes 1 a 110; el saldo inicial se lee de la hoja
+`Inventario` después de las salidas hasta `CDC0518`. Los datos del JSON no se importan.
+Los lotes se identifican por código de producto y lote, y mantienen su orden de
+creación para el despacho FIFO.
+
+### Motivo
+
+Completar la persistencia del flujo de fabricación y disponibilidad sin perder los
+registros que ya estaban en la consola.
+
+### Consecuencias
+
+Producción e inventario pasan a MySQL. La importación conserva las órdenes 1 a 110,
+genera los lotes mediante la misma regla que usa el ERP y usa el saldo calculado en
+Excel como inventario inicial.

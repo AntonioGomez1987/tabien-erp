@@ -4,7 +4,9 @@ from repositories import cliente_repository
 
 def registrar_cliente(datos):
     """Valida el cliente y sus sedes antes de pedirle al repositorio que lo guarde."""
-    nit = str(datos.get("nit", "")).strip()
+    nit = str(datos.get("nit") or "").strip()
+    if not nit or nit == "0":
+        raise ValueError("Ingrese un NIT válido para registrar un cliente nuevo.")
     if cliente_repository.buscar_por_nit(nit):
         raise ValueError(f"Ya existe un cliente con el NIT {nit}.")
 
@@ -12,13 +14,19 @@ def registrar_cliente(datos):
     if not isinstance(sedes_recibidas, list):
         raise ValueError("Las sedes deben recibirse como una lista.")
 
-    sedes = tuple(
-        Sede(
-            nombre=str(sede.get("nombre", "")),
-            direccion=str(sede.get("direccion", "")),
+    sedes = []
+    for sede in sedes_recibidas:
+        nombre_sede = str(sede.get("nombre", ""))
+        direccion_sede = str(sede.get("direccion", ""))
+        if not direccion_sede.strip():
+            raise ValueError("La dirección de cada sede es obligatoria al registrarla.")
+        sedes.append(
+            Sede(
+                nombre=nombre_sede,
+                direccion=direccion_sede,
+                telefono=str(sede.get("telefono", "")),
+            )
         )
-        for sede in sedes_recibidas
-    )
 
     cliente = Cliente(
         id=cliente_repository.siguiente_id(),
@@ -27,7 +35,7 @@ def registrar_cliente(datos):
         telefono=str(datos.get("telefono", "")),
         correo=str(datos.get("correo", "")),
         nombre_contacto=str(datos.get("nombre_contacto", "")),
-        sedes=sedes,
+        sedes=tuple(sedes),
     )
     cliente_repository.agregar(cliente.a_diccionario())
     return cliente
