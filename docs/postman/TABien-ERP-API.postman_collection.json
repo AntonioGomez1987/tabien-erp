@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "TABien ERP API - Clientes y sedes",
+    "description": "Colección ACA: CRUD y respuestas exitosas y de error. Configura baseUrl como http://127.0.0.1:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "clienteId", "value": "" },
+    { "key": "sedeId", "value": "" },
+    { "key": "nit", "value": "" },
+    { "key": "missingId", "value": "999999999" }
+  ],
+  "item": [
+    {
+      "name": "1. Listar clientes",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista responde 200', () => pm.response.to.have.status(200));", "pm.test('La respuesta es una lista', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+    },
+    {
+      "name": "2. Crear cliente",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('nit', 'ACA-' + Date.now());"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Creado con 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.expect(body.id).to.be.a('number');", "pm.collectionVariables.set('clienteId', body.id);", "pm.test('Tiene sede inicial vinculada', () => pm.expect(body.sedes[0].cliente_id).to.eql(body.id));"] } }
+      ],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"razon_social\": \"Empanadas ACA de Prueba\",\n  \"nit\": \"{{nit}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"pruebas@example.com\",\n  \"nombre_contacto\": \"Contacto ACA\",\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede Principal ACA\",\n      \"direccion\": \"Carrera 1 # 2-3\",\n      \"telefono\": \"3007654321\"\n    }\n  ]\n}" }, "url": "{{baseUrl}}/api/clientes" }
+    },
+    {
+      "name": "3. Consultar cliente",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Consulta responde 200', () => pm.response.to.have.status(200));", "pm.test('ID coincide', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('clienteId'))));"] } }]
+    },
+    {
+      "name": "4. Actualizar cliente",
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"razon_social\": \"Empanadas ACA Actualizadas\",\n  \"nit\": \"{{nit}}\",\n  \"telefono\": \"3019999999\",\n  \"correo\": \"actualizado@example.com\",\n  \"nombre_contacto\": \"Contacto Actualizado\"\n}" }, "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualizado con 200', () => pm.response.to.have.status(200));", "pm.test('El teléfono cambió', () => pm.expect(pm.response.json().telefono).to.eql('3019999999'));"] } }]
+    },
+    {
+      "name": "5. Crear sede para el cliente",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sede ACA Centro\",\n  \"direccion\": \"Carrera 10 # 20-30\",\n  \"telefono\": \"6011234567\"\n}" }, "url": "{{baseUrl}}/api/clientes/{{clienteId}}/sedes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Creada con 201', () => pm.response.to.have.status(201));", "const body = pm.response.json();", "pm.collectionVariables.set('sedeId', body.id);", "pm.test('Pertenece al cliente', () => pm.expect(body.cliente_id).to.eql(Number(pm.collectionVariables.get('clienteId'))));"] } }]
+    },
+    {
+      "name": "6. Listar sedes del cliente",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/{{clienteId}}/sedes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Lista responde 200', () => pm.response.to.have.status(200));", "pm.test('Incluye la sede creada', () => pm.expect(pm.response.json().some(s => s.id === Number(pm.collectionVariables.get('sedeId')))).to.eql(true));"] } }]
+    },
+    {
+      "name": "7. Consultar sede",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/sedes/{{sedeId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Consulta responde 200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "8. Actualizar sede",
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sede ACA Norte\",\n  \"direccion\": \"Calle 5 # 6-70\",\n  \"telefono\": \"6017654321\"\n}" }, "url": "{{baseUrl}}/api/sedes/{{sedeId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Actualizada con 200', () => pm.response.to.have.status(200));", "pm.test('El nombre cambió', () => pm.expect(pm.response.json().nombre).to.eql('Sede ACA Norte'));"] } }]
+    },
+    {
+      "name": "9. Eliminar sede",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/sedes/{{sedeId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Eliminada con 204', () => pm.response.to.have.status(204));"] } }]
+    },
+    {
+      "name": "10. Consultar sede eliminada (404 esperado)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/sedes/{{sedeId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 404', () => pm.response.to.have.status(404));", "pm.test('Incluye código de error', () => pm.expect(pm.response.json().detail.codigo).to.eql('sede_no_encontrada'));"] } }]
+    },
+    {
+      "name": "11. Eliminar cliente",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/clientes/{{clienteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Eliminado con 204', () => pm.response.to.have.status(204));"] } }]
+    },
+    {
+      "name": "12. Enviar cliente inválido (422 esperado)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"razon_social\": \"   \",\n  \"nit\": \"900000000-0\"\n}" }, "url": "{{baseUrl}}/api/clientes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Datos inválidos responden 422', () => pm.response.to.have.status(422));"] } }]
+    },
+    {
+      "name": "13. Consultar cliente inexistente (404 esperado)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/{{missingId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 404', () => pm.response.to.have.status(404));", "pm.test('Incluye código de error', () => pm.expect(pm.response.json().detail.codigo).to.eql('cliente_no_encontrado'));"] } }]
+    }
+  ]
+}
