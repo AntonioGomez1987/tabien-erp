@@ -16,13 +16,15 @@ portafolio personal.
 - Cuentas de cobro, despachos y pedidos pendientes.
 - Entregas completas o parciales de pedidos que ya están listos.
 
-La aplicación funciona por consola. **FastAPI, el dashboard y las funciones de IA
-son objetivos futuros; todavía no forman parte de esta versión.**
+El sistema de operación sigue disponible por consola. El proyecto también incluye
+una API REST inicial en FastAPI para clientes y sedes; el dashboard y las funciones
+de IA siguen siendo objetivos futuros.
 
 ## Arquitectura
 
 ```text
 main.py → controllers → services → models y repositories → MySQL o JSON
+api/main.py → routers y esquemas HTTP → services → repositories → MySQL
 ```
 
 - `main.py`: punto de entrada y menú de la aplicación.
@@ -32,8 +34,22 @@ main.py → controllers → services → models y repositories → MySQL o JSON
 - `repositories/`: leen y guardan información.
 - `views/`: muestran opciones y recogen datos por consola.
 - `data/`: conexión a MySQL y soporte JSON para los módulos aún no migrados.
+- `api/`: rutas y validación de las solicitudes HTTP.
 - `scripts/`: preparación de la base e importadores opcionales de Excel.
 - `docs/`: manuales y decisiones de arquitectura.
+
+### API REST (clientes y sedes)
+
+La API se ejecuta aparte del menú de consola. Con MySQL activo, `.env` configurado
+y las tablas creadas, inicia el servidor desde PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --reload
+```
+
+Consulta e interactúa con las rutas desde `http://127.0.0.1:8000/docs`. La tabla
+completa de endpoints, ejemplos de datos, errores, pruebas y colección de Postman
+están en [docs/API_REST.md](docs/API_REST.md).
 
 ### Persistencia actual
 
@@ -76,6 +92,13 @@ Instalar dependencias:
 
 ```bash
 python -m pip install -r requirements.txt
+```
+
+Si PowerShell bloquea la activación del entorno virtual, no cambies la política
+global del sistema; ejecuta el instalador directamente desde ese entorno:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### 2. Crear una base de datos local
