@@ -17,7 +17,6 @@ def listar():
 
 def agregar(cliente):
     registro = ClienteDB(
-        id=cliente["id"],
         razon_social=cliente["razon_social"],
         nit=cliente["nit"],
         telefono=cliente.get("telefono", ""),
@@ -65,3 +64,38 @@ def buscar_por_nit(nit):
             .where(func.lower(func.trim(ClienteDB.nit)) == nit_buscado)
         )
         return registro.a_diccionario() if registro else None
+
+
+def actualizar(cliente_id, datos):
+    with abrir_sesion() as sesion:
+        registro = sesion.scalar(
+            select(ClienteDB)
+            .options(selectinload(ClienteDB.sedes))
+            .where(ClienteDB.id == int(cliente_id))
+        )
+        if registro is None:
+            return None
+        registro.razon_social = datos["razon_social"]
+        registro.nit = datos["nit"]
+        registro.telefono = datos["telefono"]
+        registro.correo = datos["correo"]
+        registro.nombre_contacto = datos["nombre_contacto"]
+        registro.sedes = [
+            SedeDB(
+                nombre=sede["nombre"],
+                direccion=sede["direccion"],
+                telefono=sede["telefono"],
+            )
+            for sede in datos["sedes"]
+        ]
+        sesion.flush()
+        return registro.a_diccionario()
+
+
+def eliminar(cliente_id):
+    with abrir_sesion() as sesion:
+        registro = sesion.get(ClienteDB, int(cliente_id))
+        if registro is None:
+            return False
+        sesion.delete(registro)
+        return True

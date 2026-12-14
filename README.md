@@ -16,16 +16,20 @@ portafolio personal.
 - Cuentas de cobro, despachos y pedidos pendientes.
 - Entregas completas o parciales de pedidos que ya están listos.
 
-La aplicación funciona por consola. **FastAPI, el dashboard y las funciones de IA
-son objetivos futuros; todavía no forman parte de esta versión.**
+La aplicación de consola sigue siendo el flujo principal. FastAPI incluye una API
+REST para productos y clientes; el dashboard y las funciones de IA son objetivos
+futuros.
 
 ## Arquitectura
 
 ```text
-main.py → controllers → services → models y repositories → MySQL o JSON
+Consola: main.py → controllers ─┐
+                                ├→ services → models y repositories → MySQL o JSON
+API REST: api/ ─────────────────┘
 ```
 
 - `main.py`: punto de entrada y menú de la aplicación.
+- `api/`: endpoints REST de productos y clientes; se inicia por separado de la consola.
 - `controllers/`: coordinan una acción solicitada desde el menú.
 - `services/`: aplican las reglas del negocio.
 - `models/`: representan los conceptos y validaciones del dominio.
@@ -142,6 +146,27 @@ columnas que esperan los importadores.
 python -m scripts.comprobar_conexion_db
 ```
 
+## API REST para productos y clientes
+
+Con MySQL configurado y las tablas creadas, inicia el servidor desde la raíz del
+proyecto:
+
+```bash
+uvicorn api.main:app --reload
+```
+
+La documentación interactiva queda disponible en `http://127.0.0.1:8000/docs`.
+Los endpoints usan el prefijo `/api/v1` y aceptan JSON. Productos y clientes tienen
+operaciones `GET` (lista y detalle), `POST`, `PUT`, `PATCH` y `DELETE`. Las sedes se
+crean y actualizan como parte del cliente. La API responde `201` al crear, `200` al
+consultar o actualizar, `204` al eliminar, `404` si el registro no existe, `409` si
+hay un código/NIT duplicado o si el registro tiene historial asociado, y `422` si
+los datos enviados no pasan las validaciones. La API aún no tiene autenticación;
+ejecútala solo en un entorno local.
+
+Consulta [docs/API_REST.md](docs/API_REST.md) para ver las rutas, cuerpos JSON y
+validaciones con ejemplos.
+
 ## Colaborar sin cambiar la versión principal
 
 Clonar o descargar el repositorio no da permiso de escritura sobre el original. Para
@@ -154,5 +179,5 @@ antes de autorizar otros usos.
 
 ## Documentación
 
-Consulta `docs/Arquitectura.md`, `docs/Manual_Tecnico.md`, `docs/Manual_Usuario.md`,
+Consulta `docs/Arquitectura.md`, `docs/API_REST.md`, `docs/Manual_Tecnico.md`, `docs/Manual_Usuario.md`,
 `docs/Modelo_Negocio.md` y `docs/Roadmap.md` para más detalles.

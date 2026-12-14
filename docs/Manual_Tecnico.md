@@ -9,6 +9,10 @@
 
 Desde la carpeta raíz del proyecto, ejecutar `python main.py`.
 
+La API REST de productos y clientes se inicia aparte con
+`uvicorn api.main:app --reload`. La configuración de rutas, validaciones y códigos
+HTTP está en `docs/API_REST.md`.
+
 ## Persistencia actual
 
 La producción y los lotes de inventario ya se guardan en MySQL. La importación inicial

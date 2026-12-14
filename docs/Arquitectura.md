@@ -9,10 +9,13 @@ esos cambios con todas las reglas del ERP.
 ## Flujo de una acción
 
 ```text
-Vista de consola → Controlador → Servicio → Modelo y Repositorio → MySQL o JSON
+Consola → Controlador ─┐
+                        ├→ Servicio → Modelo y Repositorio → MySQL o JSON
+API REST ───────────────┘
 ```
 
 - **Vista:** muestra información y recoge entradas. No decide reglas del negocio.
+- **API:** recibe solicitudes HTTP y valida su estructura; no accede directamente a la base.
 - **Controlador:** recibe la acción de la vista y coordina la llamada al servicio.
 - **Servicio:** aplica las reglas del negocio y coordina el repositorio.
 - **Modelo:** representa un concepto del negocio y valida sus invariantes básicas.
@@ -57,6 +60,7 @@ se retiraron.
 
 ## Evolución
 
-Primero se consolidará la aplicación de consola y sus reglas. Después se podrá
-reemplazar la persistencia JSON por MySQL, exponer los servicios mediante FastAPI,
-crear un dashboard y evaluar funciones de IA sobre procesos ya estables.
+La API FastAPI ya expone operaciones CRUD de productos y clientes y reutiliza sus
+servicios y repositorios. El siguiente paso es extenderla a otros módulos, completar
+la migración de persistencia JSON a MySQL, crear un dashboard y evaluar funciones de
+IA sobre procesos ya estables.

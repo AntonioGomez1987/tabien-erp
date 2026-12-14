@@ -32,7 +32,7 @@ Versión 2.0
 
 ☐ MySQL
 
-☐ FastAPI
+◐ FastAPI (CRUD de productos y clientes)
 
 ☐ JWT
 
