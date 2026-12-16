@@ -1,3 +1,12 @@
+/**
+ * @author Emerson Leonel Villacres Vallejo
+ * @copyright 2026 Emerson Leonel Villacres Vallejo. Todos los derechos reservados.
+ * Uso exclusivo para evaluación académica. Prohibido su uso comercial o redistribución.
+ */
+
+
+
+
 /**Formatear datos importantes para no hacer kabum */
 
 
