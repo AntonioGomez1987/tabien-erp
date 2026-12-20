@@ -99,6 +99,7 @@ class ProduccionDB(Base):
 
     def a_diccionario(self):
         return {
+            "id": self.id,
             "orden": self.orden,
             "codigo": self.codigo,
             "nombre": self.nombre,

@@ -9,6 +9,7 @@ from pydantic import (
     model_validator,
 )
 
+from datetime import datetime
 
 class EsquemaBase(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -25,6 +26,31 @@ class ProductoEntrada(EsquemaBase):
     def normalizar_codigo(cls, valor):
         return valor.upper()
 
+class ProduccionActualizacion(EsquemaBase):
+    orden: str = Field(default="", max_length=40)
+    cantidad: int = Field(gt=0)
+    fecha_fabricacion: str = Field(pattern=r"^\d{2}/\d{2}/\d{4}$")
+
+    @field_validator("fecha_fabricacion")
+    @classmethod
+    def validar_fecha_fabricacion(cls, valor):
+        try:
+            datetime.strptime(valor, "%d/%m/%Y")
+        except ValueError as error:
+            raise ValueError("La fecha debe ser válida y tener formato DD/MM/AAAA.") from error
+        return valor
+
+
+class ProduccionSalida(EsquemaBase):
+    id: int
+    orden: str
+    codigo: str
+    nombre: str
+    cantidad: int
+    fecha_fabricacion: str
+    lote: str
+    fecha_vencimiento: str
+    valor_lote: int
 
 class ProductoActualizacion(EsquemaBase):
     codigo: str | None = Field(default=None, min_length=1, max_length=30, pattern=r"^[A-Za-z]+\d+[A-Za-z]*$")

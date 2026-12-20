@@ -1,4 +1,5 @@
 from services import pendiente_service, produccion_service
+from services.excepciones import RecursoNoEncontradoError
 from views import produccion_view
 
 
@@ -34,3 +35,18 @@ def registrar_produccion():
 def mostrar_producciones():
     resumenes = produccion_service.listar_resumenes_diarios()
     produccion_view.mostrar_resumenes_diarios(resumenes)
+
+def editar_produccion():
+    registros = produccion_service.listar_producciones()
+    datos = produccion_view.solicitar_edicion_produccion(registros)
+    if datos is None:
+        return
+    if not produccion_view.confirmar_edicion_produccion():
+        print("Edición cancelada.\n")
+        return
+    try:
+        actualizado = produccion_service.editar_produccion(datos.pop("id"), datos)
+    except (ValueError, RecursoNoEncontradoError) as error:
+        produccion_view.mostrar_error_edicion(str(error))
+    else:
+        produccion_view.mostrar_produccion_actualizada(actualizado)

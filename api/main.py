@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 
 from api.rutas_clientes import router as clientes_router
 from api.rutas_productos import router as productos_router
+from api.rutas_producciones import router as producciones_router
 from services.excepciones import ConflictoError, RecursoNoEncontradoError
 
 
@@ -17,7 +18,7 @@ app = FastAPI(
 )
 app.include_router(productos_router, prefix="/api/v1")
 app.include_router(clientes_router, prefix="/api/v1")
-
+app.include_router(producciones_router, prefix="/api/v1")
 
 def _respuesta_error(codigo, mensaje, status_code, detalles=None):
     """Construye el formato de error estable que consumirá cualquier frontend."""

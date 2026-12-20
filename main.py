@@ -6,7 +6,12 @@ from controllers.despacho_controller import (
 )
 from controllers.producto_controller import mostrar_productos, registrar_producto
 from controllers.pendiente_controller import entregar_pedidos_listos, mostrar_pendientes
-from controllers.produccion_controller import registrar_produccion, mostrar_producciones
+from controllers.produccion_controller import (
+    editar_produccion,
+    registrar_produccion,
+    mostrar_producciones,
+
+)
 from controllers.inventario_controller import mostrar_inventario, mostrar_stock_productos
 
 def mostrar_menu():
@@ -29,6 +34,8 @@ def mostrar_menu():
     print("12. Registrar producto")
     print("13. Registrar entrega de pedido listo")
     print("14. Buscar despachos por cuenta")
+    print("15. Editar produccion")
+
 
 while True:
 
@@ -79,5 +86,9 @@ while True:
     elif opcion == "14":
         buscar_despachos_por_cuenta()
 
+    elif opcion == "15":
+        editar_produccion()
+
     else:
         print("Opción no valida")
+
