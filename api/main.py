@@ -1,7 +1,11 @@
 """Aplicación FastAPI; puede ejecutarse sin arrancar el menú de consola."""
 
+import os
+
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, OperationalError
 
@@ -10,13 +14,34 @@ from api.rutas_productos import router as productos_router
 from services.excepciones import ConflictoError, RecursoNoEncontradoError
 
 
+load_dotenv()
+
+_origenes_env = os.getenv(
+    "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+)
+_origenes_cors = [
+    origen.strip() for origen in _origenes_env.split(",") if origen.strip()
+]
+
 app = FastAPI(
     title="TABien ERP API",
     description="API REST para administrar productos y clientes del ERP.",
     version="1.0.0",
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origenes_cors,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(productos_router, prefix="/api/v1")
 app.include_router(clientes_router, prefix="/api/v1")
+
+
+@app.get("/health", tags=["Sistema"], summary="Verificar estado del servicio")
+def health():
+    return {"status": "ok"}
 
 
 def _respuesta_error(codigo, mensaje, status_code, detalles=None):
