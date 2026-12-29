@@ -1,91 +1,88 @@
-{/*
+/**
  * @author Emerson Leonel Villacres Vallejo
  * @copyright 2026 Emerson Leonel Villacres Vallejo. Todos los derechos reservados.
  * Uso exclusivo para evaluación académica. Prohibido su uso comercial o redistribución.
- */}
+ */
 
-
-
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 export default function ModalDialog({
-    open,
-    onClose,
-    labelledBy,
-    arialLabel,
-    maxWidthClass = 'max-w-ig',
-    children,
+  open,
+  onClose,
+  labelledBy,
+  ariaLabel,
+  maxWidthClass = 'max-w-lg',
+  children,
 }) {
-    const dialogRef = useRef(null);
+  const dialogRef = useRef(null);
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog) return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-        if (open && !dialog.open) {
-            dialog.returnValue = '';
-            dialog.showModal();
-        } else if (!open && dialog.open) {
-            dialog.close();
-        }
-    }, [open]);
+    if (open && !dialog.open) {
+      dialog.returnValue = '';
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog) return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-        const handleClose = () => {
-            dialog.returnValue = '';
-            onClose?.();
-        };
+    const handleClose = () => {
+      dialog.returnValue = '';
+      onClose?.();
+    };
 
-        dialog.addEventListener('close', handleClose);
-        return () => dialog.removeEventListener('close', handleClose);
-    }, [onClose]);
+    dialog.addEventListener('close', handleClose);
+    return () => dialog.removeEventListener('close', handleClose);
+  }, [onClose]);
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
 
-        const estaFuera = (e) => {
-            const rect = dialog.getBoundingClientRect();
-            return (
-                e.clientX < rect.left ||
-                e.clientX > rect.right ||
-                e.clientY < rect.top ||
-                e.clientY > rect.bottom
-            );
-        };
+    const estaFuera = (e) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom
+      );
+    };
 
-        let presionadoFuera = false;
-        const onPointerDown = (e) => {
-            presionadoFuera = estaFuera(e);
-        };
-        const onPointerUp = (e) => {
-            if (presionadoFuera && estaFuera(e) && dialog.open) {
-                dialog.close();
-            }
-            presionadoFuera = false;
-        };
+    let presionadoFuera = false;
+    const onPointerDown = (e) => {
+      presionadoFuera = estaFuera(e);
+    };
+    const onPointerUp = (e) => {
+      if (presionadoFuera && estaFuera(e) && dialog.open) {
+        dialog.close();
+      }
+      presionadoFuera = false;
+    };
 
-        dialog.addEventListener('pointerdown', onPointerDown);
-        dialog.addEventListener('pointerup', onPointerUp);
-        return () => {
-            dialog.removeEventListener('pointerdown', onPointerDown);
-            dialog.removeEventListener('pointerup', onPointerUp);
-        };
-    },);
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
 
-    return (
-        <dialog
-            ref={dialogRef}
-            closedby="any"
-            aria-labelledby={labelledBy}
-            aria-label={arialLabel}
-            className={`w-full ${maxWidthClass} rounded-2x1 border border-[#E5E0D5] bg-white p-0 text-[#1F1F1F] shadow-2x1`}
-        >
-            {open ? children : null}
-        </dialog>
-    )
-
+  return (
+    <dialog
+      ref={dialogRef}
+      closedby="any"
+      aria-labelledby={labelledBy}
+      aria-label={ariaLabel}
+      className={`w-full ${maxWidthClass} rounded-2xl border border-[#E5E0D5] bg-white p-0 text-[#1F1F1F] shadow-2xl`}
+    >
+      {open ? children : null}
+    </dialog>
+  );
 }
