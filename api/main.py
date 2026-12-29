@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 
 from api.rutas_clientes import router as clientes_router
 from api.rutas_productos import router as productos_router
+from api.rutas_producciones import router as producciones_router
 from services.excepciones import ConflictoError, RecursoNoEncontradoError
 
 
@@ -37,7 +38,7 @@ app.add_middleware(
 )
 app.include_router(productos_router, prefix="/api/v1")
 app.include_router(clientes_router, prefix="/api/v1")
-
+app.include_router(producciones_router, prefix="/api/v1")
 
 @app.get("/health", tags=["Sistema"], summary="Verificar estado del servicio")
 def health():
