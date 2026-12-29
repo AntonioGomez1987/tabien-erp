@@ -6,31 +6,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, Plus, Search } from 'lucide-react';
+import { AlertCircle, Filter, Pencil, Search } from 'lucide-react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
-import RegistrarLoteModal from '../components/RegistrarLoteModal';
-import { actualizarEstadoLote, listarLotes } from '../services/produccionService';
+import EditarProduccionModal from '../components/EditarProduccionModal';
+import { listarProducciones } from '../services/produccionApiService';
 import { formatFechaCorta, formatNumero } from '../utils/formatters';
 
-const ESTADOS = ['Todos', 'En proceso', 'Listo', 'Vencido'];
-const COLS = ['Lote', 'Producto', 'Cantidad', 'Fabricación', 'Vencimiento'];
-
-function EstadoLote({ item, onMarcarListo }) {
-  const badge = <StatusBadge status={item.estado} />;
-
-  if (item.estado !== 'En proceso') return badge;
-  return (
-    <button
-      type="button"
-      onClick={() => onMarcarListo(item)}
-      title="Clic para marcar como Listo"
-      className="cursor-pointer rounded-full transition hover:opacity-85"
-    >
-      {badge}
-    </button>
-  );
-}
+const ESTADOS = ['Todos', 'Listo', 'Vencido'];
+const COLS = ['Orden', 'Lote', 'Producto', 'Cantidad', 'Fabricación', 'Vencimiento'];
 
 export default function ProduccionPage() {
   const [searchParams] = useSearchParams();
@@ -40,7 +24,8 @@ export default function ProduccionPage() {
   const [busqueda, setBusqueda] = useState(() => queryParam || '');
   const [prevQueryParam, setPrevQueryParam] = useState(queryParam);
   const [filtroEstado, setFiltroEstado] = useState('Todos');
-  const [modalAbierto, setModalAbierto] = useState(false);
+  const [produccionSeleccionada, setProduccionSeleccionada] = useState(null);
+  const [error, setError] = useState('');
 
   if (queryParam !== prevQueryParam) {
     setPrevQueryParam(queryParam);
@@ -51,8 +36,11 @@ export default function ProduccionPage() {
 
   const recargar = useCallback(async () => {
     setCargando(true);
+    setError('');
     try {
-      setLotes(await listarLotes());
+      setLotes(await listarProducciones());
+    } catch (cause) {
+      setError(cause.message || 'No se pudieron cargar las producciones.');
     } finally {
       setCargando(false);
     }
@@ -62,8 +50,10 @@ export default function ProduccionPage() {
     let activo = true;
     (async () => {
       try {
-        const lista = await listarLotes();
+        const lista = await listarProducciones();
         if (activo) setLotes(lista);
+      } catch (cause) {
+        if (activo) setError(cause.message || 'No se pudieron cargar las producciones.');
       } finally {
         if (activo) setCargando(false);
       }
@@ -78,17 +68,11 @@ export default function ProduccionPage() {
     return lotes.filter((item) => {
       if (filtroEstado !== 'Todos' && item.estado !== filtroEstado) return false;
       if (!q) return true;
-      return [item.lote, item.nombre_producto, item.codigo_producto].some((v) =>
-        v.toLowerCase().includes(q)
+      return [item.orden, item.lote, item.nombre_producto, item.codigo_producto].some((value) =>
+        String(value || '').toLowerCase().includes(q)
       );
     });
   }, [lotes, busqueda, filtroEstado]);
-
-  const handleMarcarListo = async (item) => {
-    if (item.estado !== 'En proceso') return;
-    await actualizarEstadoLote(item.id, 'Listo');
-    recargar();
-  };
 
   return (
     <Layout>
@@ -100,13 +84,9 @@ export default function ProduccionPage() {
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setModalAbierto(true)}
-          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-4 py-2.5 text-sm font-semibold text-[#1F1F1F] transition hover:bg-[#C9A227]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" /> Nueva producción
-        </button>
+        <p className="max-w-sm text-right text-xs leading-relaxed text-[#6E6A61]">
+          Producciones guardadas en MySQL. El registro de nuevas producciones sigue disponible en la consola.
+        </p>
       </header>
 
       <section className="mt-6 space-y-4">
@@ -146,6 +126,13 @@ export default function ProduccionPage() {
           </div>
         </div>
 
+        {error && (
+          <div role="alert" className="flex gap-2 rounded-xl border border-[#F6D0D0] bg-[#FDECEC] p-3 text-sm text-[#B93838]">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className="overflow-hidden rounded-2xl border border-[#E5E0D5] bg-white">
           {cargando ? (
             <p className="p-8 text-center text-sm text-[#6E6A61]">Cargando lotes...</p>
@@ -155,7 +142,7 @@ export default function ProduccionPage() {
                 No hay lotes que coincidan con tu búsqueda.
               </p>
               <p className="mt-1 text-xs text-[#6E6A61]">
-                Registra un nuevo lote de producción usando el botón "+ Nueva producción".
+                Los registros aparecerán aquí cuando se carguen desde el backend.
               </p>
             </div>
           ) : (
@@ -170,11 +157,13 @@ export default function ProduccionPage() {
                         </th>
                       ))}
                       <th className="px-6 py-3.5 text-center">Estado</th>
+                      <th className="px-5 py-3.5 text-right">Acciones</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0ECE2]">
                     {lotesFiltrados.map((item) => (
                       <tr key={item.id} className="transition hover:bg-[#FAF8F3]/60">
+                        <td className="px-4 py-4 text-sm text-[#6E6A61]">{item.orden || '—'}</td>
                         <th scope="row" className="px-6 py-4 text-sm font-bold text-[#1F1F1F]">
                           {item.lote}
                         </th>
@@ -189,7 +178,18 @@ export default function ProduccionPage() {
                           {formatFechaCorta(item.fecha_vencimiento)}
                         </td>
                         <td className="px-6 py-4 text-center">
-                          <EstadoLote item={item} onMarcarListo={handleMarcarListo} />
+                          <StatusBadge status={item.estado} />
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <button
+                            type="button"
+                            onClick={() => setProduccionSeleccionada(item)}
+                            aria-label={`Editar producción ${item.id}`}
+                            title="Editar producción"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E5E0D5] px-2.5 text-xs font-medium text-[#4F4B43] hover:bg-[#FAF8F3]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Editar
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -207,8 +207,9 @@ export default function ProduccionPage() {
                           {item.nombre_producto}
                         </h2>
                       </div>
-                      <EstadoLote item={item} onMarcarListo={handleMarcarListo} />
+                      <StatusBadge status={item.estado} />
                     </div>
+                    <p className="mt-2 text-xs text-[#7C766A]">Orden: {item.orden || 'Sin número'}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6A61]">
                       <span>{formatNumero(item.cantidad)} unidades</span>
                       <span>
@@ -216,6 +217,13 @@ export default function ProduccionPage() {
                         {formatFechaCorta(item.fecha_vencimiento)}
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => setProduccionSeleccionada(item)}
+                      className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E5E0D5] px-2.5 text-xs font-medium text-[#4F4B43]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Editar
+                    </button>
                   </article>
                 ))}
               </div>
@@ -224,11 +232,14 @@ export default function ProduccionPage() {
         </div>
       </section>
 
-      <RegistrarLoteModal
-        open={modalAbierto}
-        onClose={() => setModalAbierto(false)}
-        onSuccess={recargar}
-      />
+      {produccionSeleccionada && (
+        <EditarProduccionModal
+          key={produccionSeleccionada.id}
+          produccion={produccionSeleccionada}
+          onClose={() => setProduccionSeleccionada(null)}
+          onSuccess={recargar}
+        />
+      )}
     </Layout>
   );
 }

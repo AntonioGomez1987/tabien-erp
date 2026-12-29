@@ -14,7 +14,7 @@ import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import { eliminarProducto, obtenerProducto } from '../services/productosService';
-import { calcularInventarioPorProducto, listarLotes } from '../services/produccionService';
+import { calcularInventarioPorProducto, listarInventarioLotes } from '../services/inventarioService';
 import { formatCOP, formatCodigoProducto, formatFechaCorta, formatNumero } from '../utils/formatters';
 
 export default function ProductoDetallePage() {
@@ -27,7 +27,7 @@ export default function ProductoDetallePage() {
     const cargar = useCallback(async () => {
         setData((d) => ({ ...d, loading: true, error: '' }));
         try {
-            const [resProd, lotes] = await Promise.all([obtenerProducto(id), listarLotes()]);
+            const [resProd, lotes] = await Promise.all([obtenerProducto(id), listarInventarioLotes()]);
             setData({ producto: resProd.item, lotes, isDemo: resProd.isDemoMode, loading: false, error: '' });
         } catch (err) {
             setData((d) => ({ ...d, loading: false, error: err.message || 'No se pudo cargar producto' }));

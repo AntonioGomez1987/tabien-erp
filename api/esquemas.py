@@ -52,6 +52,15 @@ class ProduccionSalida(EsquemaBase):
     fecha_vencimiento: str
     valor_lote: int
 
+
+class InventarioLoteSalida(EsquemaBase):
+    codigo: str
+    cantidad: int
+    lote: str
+    fecha_fabricacion: str
+    fecha_vencimiento: str
+
+
 class ProductoActualizacion(EsquemaBase):
     codigo: str | None = Field(default=None, min_length=1, max_length=30, pattern=r"^[A-Za-z]+\d+[A-Za-z]*$")
     nombre: str | None = Field(default=None, min_length=1, max_length=150)

@@ -12,16 +12,15 @@ import {
   ChevronRight,
   HelpCircle,
   Layers,
-  Plus,
   Users,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
-import RegistrarLoteModal from '../components/RegistrarLoteModal';
 import AyudaModal from '../components/AyudaModal';
 import { listarClientes } from '../services/clientesService';
 import { listarProductos } from '../services/productosService';
-import { listarLotes } from '../services/produccionService';
+import { listarProducciones } from '../services/produccionApiService';
+import { listarInventarioLotes } from '../services/inventarioService';
 import {
   aIsoLocal,
   diferenciaEnDias,
@@ -39,39 +38,28 @@ function obtenerSaludo() {
 export default function DashboardPage() {
   const [clientes, setClientes] = useState([]);
   const [productos, setProductos] = useState([]);
-  const [lotes, setLotes] = useState([]);
+  const [producciones, setProducciones] = useState([]);
+  const [inventarioLotes, setInventarioLotes] = useState([]);
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [cargando, setCargando] = useState(true);
 
-  const [modalLoteAbierto, setModalLoteAbierto] = useState(false);
   const [ayudaAbierta, setAyudaAbierta] = useState(false);
 
   const cargarResumen = useCallback(async () => {
-    const [resClientes, resProductos, resLotes] = await Promise.all([
+    const [resClientes, resProductos, listaProducciones, listaInventario] = await Promise.all([
       listarClientes(),
       listarProductos(),
-      listarLotes(),
+      listarProducciones(),
+      listarInventarioLotes(),
     ]);
     return {
       clientes: resClientes.items,
       productos: resProductos.items,
-      lotes: resLotes,
+      producciones: listaProducciones,
+      inventarioLotes: listaInventario,
       isDemoMode: Boolean(resClientes.isDemoMode || resProductos.isDemoMode),
     };
   }, []);
-
-  const recargar = useCallback(async () => {
-    setCargando(true);
-    try {
-      const data = await cargarResumen();
-      setClientes(data.clientes);
-      setProductos(data.productos);
-      setLotes(data.lotes);
-      setIsDemoMode(data.isDemoMode);
-    } finally {
-      setCargando(false);
-    }
-  }, [cargarResumen]);
 
   useEffect(() => {
     let activo = true;
@@ -81,7 +69,8 @@ export default function DashboardPage() {
         if (!activo) return;
         setClientes(data.clientes);
         setProductos(data.productos);
-        setLotes(data.lotes);
+        setProducciones(data.producciones);
+        setInventarioLotes(data.inventarioLotes);
         setIsDemoMode(data.isDemoMode);
       } finally {
         if (activo) setCargando(false);
@@ -97,7 +86,9 @@ export default function DashboardPage() {
     const clientesActivos = clientes.filter((c) => c.estado !== 'Inactivo').length;
     const productosDisponibles = productos.filter((p) => p.disponible !== false).length;
 
-    const lotesVigentes = lotes.filter((l) => l.estado !== 'Vencido');
+    const lotesVigentes = inventarioLotes.filter(
+      (lote) => lote.estado !== 'Vencido' && Number(lote.cantidad) > 0
+    );
     const inventarioTotal = lotesVigentes.reduce(
       (sum, l) => sum + (Number(l.cantidad) || 0),
       0
@@ -115,9 +106,9 @@ export default function DashboardPage() {
       inventarioTotal,
       lotesPorVencer,
     };
-  }, [clientes, productos, lotes]);
+  }, [clientes, productos, inventarioLotes]);
 
-  const produccionReciente = useMemo(() => lotes.slice(0, 4), [lotes]);
+  const produccionReciente = useMemo(() => producciones.slice(0, 4), [producciones]);
 
   return (
     <Layout isDemoMode={isDemoMode}>
@@ -141,14 +132,13 @@ export default function DashboardPage() {
             <HelpCircle className="h-4 w-4 text-[#6E6A61]" aria-hidden="true" />
             <span>Ayuda</span>
           </button>
-          <button
-            type="button"
-            onClick={() => setModalLoteAbierto(true)}
+          <Link
+            to="/produccion"
             className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#1F1F1F] shadow-xs transition hover:bg-[#C9A227]"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Nueva producción</span>
-          </button>
+            <Layers className="h-4 w-4" aria-hidden="true" />
+            <span>Ver producción</span>
+          </Link>
         </div>
       </section>
 
@@ -261,7 +251,7 @@ export default function DashboardPage() {
             >
               Producción reciente
             </h2>
-            <p className="text-xs text-[#7C766A]">Lotes registrados esta semana</p>
+            <p className="text-xs text-[#7C766A]">Registros recientes desde MySQL</p>
           </div>
           <Link
             to="/produccion"
@@ -314,12 +304,6 @@ export default function DashboardPage() {
           </Link>
         </div>
       </section>
-
-      <RegistrarLoteModal
-        open={modalLoteAbierto}
-        onClose={() => setModalLoteAbierto(false)}
-        onSuccess={recargar}
-      />
 
       <AyudaModal open={ayudaAbierta} onClose={() => setAyudaAbierta(false)} />
     </Layout>

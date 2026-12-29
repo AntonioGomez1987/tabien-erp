@@ -10,7 +10,7 @@ import { ChevronRight, Filter, Plus, Search } from 'lucide-react';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import { listarProductos } from '../services/productosService';
-import { calcularInventarioPorProducto, listarLotes } from '../services/produccionService';
+import { calcularInventarioPorProducto, listarInventarioLotes } from '../services/inventarioService';
 import { formatCOP, formatCodigoProducto, formatNumero } from '../utils/formatters';
 
 const POR_PAGINA = 6;
@@ -53,7 +53,7 @@ export default function ProductosPage() {
     let activo = true;
     (async () => {
       try {
-        const [resProd, lotes] = await Promise.all([listarProductos(), listarLotes()]);
+        const [resProd, lotes] = await Promise.all([listarProductos(), listarInventarioLotes()]);
         if (activo) {
           setData({
             productos: resProd.items,

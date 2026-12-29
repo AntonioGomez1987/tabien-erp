@@ -1,4 +1,4 @@
-# API REST de productos y clientes
+# API REST de TABien ERP
 
 ## Iniciar
 
@@ -90,6 +90,46 @@ Ejemplo de creación:
 El cliente requiere NIT y al menos una sede; cada sede nueva requiere nombre y
 dirección. El correo, si se envía, debe tener formato válido. En `PATCH`, omitir
 `correo` conserva el valor actual y enviar `"correo": null` lo limpia.
+
+## Producciones e inventario
+
+| Método | Ruta | Resultado |
+| --- | --- | --- |
+| `GET` | `/api/v1/producciones` | Lista los registros de producción (`200`). |
+| `GET` | `/api/v1/producciones/{id}` | Consulta una producción (`200` o `404`). |
+| `PUT` | `/api/v1/producciones/{id}` | Actualiza orden, cantidad y fecha de fabricación (`200`, `404`, `409` o `422`). |
+| `GET` | `/api/v1/inventario/lotes` | Lista los saldos actuales de inventario por lote (`200`). |
+
+La edición de producción recalcula el vencimiento y actualiza el inventario en la
+misma transacción. Solo se permite si el lote no tiene reservas ni despachos y el
+saldo coincide con la cantidad registrada como producida. El formato de fecha es
+`DD/MM/AAAA`.
+
+Ejemplo de actualización:
+
+```json
+{
+  "orden": "110",
+  "cantidad": 105,
+  "fecha_fabricacion": "24/11/2026"
+}
+```
+
+La lista de inventario devuelve el saldo actual por lote, incluyendo unidades
+disponibles después de los despachos:
+
+```json
+{
+  "codigo": "ET001",
+  "cantidad": 15,
+  "lote": "26112401",
+  "fecha_fabricacion": "24/11/2026",
+  "fecha_vencimiento": "13/01/2027"
+}
+```
+
+El registro de nuevas producciones sigue disponible en la consola; la API no
+ofrece todavía un endpoint `POST` de producción.
 
 ## Códigos HTTP
 
