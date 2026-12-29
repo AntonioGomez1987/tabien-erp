@@ -4,27 +4,11 @@
  * Uso exclusivo para evaluación académica. Prohibido su uso comercial o redistribución.
  */
 
-
-
-
 import api, { esErrorDeConexion, extraerMensajeError } from './api';
 import { normalizarCodigoApi } from '../utils/formatters';
 
 const META_STORAGE_KEY = 'tabien_productos_meta_v1';
 const DEMO_STORAGE_KEY = 'tabien_productos_demo_v1';
-
-/** LOS EJEMPLOS SON FALSOS Y HECHOS CON IA PARA PRUEBAS
- * ESTA PARTE SE TOMA DE API_REST.md 
- * {
-  "id": 12,
-  "codigo": "ET001",
-  "nombre": "Empanada de prueba",
-  "precio": 3400,
-  "dias_vencimiento": 50
-}
- * 
- */
-
 
 const PRODUCTOS_DEMO_INICIALES = [
   {
@@ -83,7 +67,6 @@ const PRODUCTOS_DEMO_INICIALES = [
   },
 ];
 
-
 function leerJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -97,7 +80,7 @@ function guardarJson(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /** No hacer nada, chill */
+    // Ignora errores de cuota en localStorage
   }
 }
 
@@ -113,12 +96,12 @@ function guardarMetaProducto(id, codigo, meta) {
   const payload = {
     descripcion:
       meta.descripcion ??
-      'Empanada tradicional',
+      'Empanada tradicional preparada con ingredientes seleccionados. Producto del catálogo TABien.',
     disponible: typeof meta.disponible === 'boolean' ? meta.disponible : true,
   };
-  if (id) store[`id.${id}`] = payload;
-  if (codigo) store[`cod.${normalizarCodigoApi(codigo)}`] = payload;
-  guardarJson(META_STORAGE_KEY, store)
+  if (id) store[`id:${id}`] = payload;
+  if (codigo) store[`cod:${normalizarCodigoApi(codigo)}`] = payload;
+  guardarJson(META_STORAGE_KEY, store);
 }
 
 function enriquecerProducto(producto) {
@@ -131,26 +114,23 @@ function enriquecerProducto(producto) {
     descripcion:
       producto.descripcion ??
       meta.descripcion ??
-      `Empanada tradicional`,
+      'Empanada tradicional preparada con ingredientes seleccionados. Producto del catálogo TABien.',
     disponible:
       typeof producto.disponible === 'boolean'
         ? producto.disponible
         : typeof meta.disponible === 'boolean'
           ? meta.disponible
           : true,
-  }
+  };
 }
 
-
-
-//** construir payload aceptado en ProductoEntrada y actualizacion */
 function construirPayloadApi(datos) {
   return {
     codigo: normalizarCodigoApi(datos.codigo),
     nombre: String(datos.nombre || '').trim(),
     precio: Number.parseInt(datos.precio, 10),
     dias_vencimiento: Number.parseInt(datos.dias_vencimiento, 10),
-  }
+  };
 }
 
 export async function listarProductos() {
@@ -162,11 +142,12 @@ export async function listarProductos() {
     };
   } catch (error) {
     if (!esErrorDeConexion(error)) {
-      throw new Error(extraerMensajeError(error, 'No se pueden cargar productos'));
-    } return {
+      throw new Error(extraerMensajeError(error, 'No se pudieron cargar los productos.'), { cause: error });
+    }
+    return {
       items: obtenerDemoProductos().map(enriquecerProducto),
       isDemoMode: true,
-    }
+    };
   }
 }
 
@@ -176,12 +157,12 @@ export async function obtenerProducto(id) {
     return { item: enriquecerProducto(data), isDemoMode: false };
   } catch (error) {
     if (!esErrorDeConexion(error)) {
-      throw new Error(extraerMensajeError(error, 'No se encontro el producto solicitado'));
+      throw new Error(extraerMensajeError(error, 'No se encontró el producto solicitado.'), { cause: error });
     }
     const lista = obtenerDemoProductos();
     const encontrado = lista.find((p) => String(p.id) === String(id));
     if (!encontrado) {
-      throw new Error('No se encontró el producto solicitado.');
+      throw new Error('No se encontró el producto solicitado.', { cause: error });
     }
     return { item: enriquecerProducto(encontrado), isDemoMode: true };
   }
@@ -191,25 +172,26 @@ export async function crearProducto(datos) {
   const payload = construirPayloadApi(datos);
   try {
     const { data } = await api.post('/productos', payload);
-    guardarMetaProducto(data.id, data.codigo), {
+    guardarMetaProducto(data.id, data.codigo, {
       descripcion: datos.descripcion,
       disponible: datos.disponible,
-    }
+    });
+    return { item: enriquecerProducto(data), isDemoMode: false };
   } catch (error) {
     if (!esErrorDeConexion(error)) {
-      throw new Error(extraerMensajeError(error, 'No se pudo crear producto'));
+      throw new Error(extraerMensajeError(error, 'No se pudo crear el producto.'), { cause: error });
     }
     const lista = obtenerDemoProductos();
     if (lista.some((p) => normalizarCodigoApi(p.codigo) === payload.codigo)) {
-      throw new Error(`Ya existe un producto con el codigo ${payload.codigo}`);
+      throw new Error(`Ya existe un producto con el código ${payload.codigo}.`, { cause: error });
     }
-    const nuevoId = lista.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0 + 1);
+    const nuevoId = lista.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
     const nuevo = {
       id: nuevoId,
       ...payload,
       descripcion:
         datos.descripcion ||
-        `Empanada tradicional`,
+        'Empanada tradicional preparada con ingredientes seleccionados. Producto del catálogo TABien.',
       disponible: typeof datos.disponible === 'boolean' ? datos.disponible : true,
     };
     guardarJson(DEMO_STORAGE_KEY, [...lista, nuevo]);
@@ -218,7 +200,7 @@ export async function crearProducto(datos) {
   }
 }
 
-async function actualizarProducto(id, datos) {
+export async function actualizarProducto(id, datos) {
   const payload = construirPayloadApi(datos);
   try {
     const { data } = await api.put(`/productos/${id}`, payload);
@@ -229,15 +211,17 @@ async function actualizarProducto(id, datos) {
     return { item: enriquecerProducto(data), isDemoMode: false };
   } catch (error) {
     if (!esErrorDeConexion(error)) {
-      throw new Error(extraerMensajeError(error, 'No se puede actualizar producto'));
+      throw new Error(extraerMensajeError(error, 'No se pudo actualizar el producto.'), { cause: error });
     }
     const lista = obtenerDemoProductos();
     const idx = lista.findIndex((p) => String(p.id) === String(id));
-    if (idx === -1) throw new Error('No se encontro el producto');
+    if (idx === -1) throw new Error('No se encontró el producto solicitado.', { cause: error });
     const duplicado = lista.some(
       (p) => String(p.id) !== String(id) && normalizarCodigoApi(p.codigo) === payload.codigo
     );
-    if (duplicado) throw new Error(`Ya existe el producto con el codigo ${payload.codigo}`);
+    if (duplicado) {
+      throw new Error(`Ya existe un producto con el código ${payload.codigo}.`, { cause: error });
+    }
     const actualizado = {
       ...lista[idx],
       ...payload,
@@ -248,23 +232,24 @@ async function actualizarProducto(id, datos) {
     const nuevaLista = [...lista];
     nuevaLista[idx] = actualizado;
     guardarJson(DEMO_STORAGE_KEY, nuevaLista);
+    guardarMetaProducto(actualizado.id, actualizado.codigo, actualizado);
     return { item: enriquecerProducto(actualizado), isDemoMode: true };
   }
 }
 
-async function eliminarProducto(id) {
+export async function eliminarProducto(id) {
   try {
     await api.delete(`/productos/${id}`);
     return { ok: true, isDemoMode: false };
   } catch (error) {
     if (!esErrorDeConexion(error)) {
-      throw new Error(error, 'No se pudo eliminar el producto');
+      throw new Error(extraerMensajeError(error, 'No se pudo eliminar el producto.'), { cause: error });
     }
     const lista = obtenerDemoProductos();
     guardarJson(
       DEMO_STORAGE_KEY,
       lista.filter((p) => String(p.id) !== String(id))
     );
-    return { ok: true, isDemoMode: true};
+    return { ok: true, isDemoMode: true };
   }
 }
