@@ -1,0 +1,557 @@
+{
+  "info": {
+    "name": "TABien ERP - QA API (OCI)",
+    "description": "Colección de pruebas QA para validar CRUD completo, códigos HTTP (200, 201, 204, 404, 409, 422), contratos JSON de error y conectividad contra la VM de Oracle Cloud. Crea datos ficticios de prueba y los elimina al finalizar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://161.33.179.92",
+      "type": "string"
+    },
+    {
+      "key": "cliente_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cliente_nit",
+      "value": "999888777-1",
+      "type": "string"
+    },
+    {
+      "key": "producto_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "producto_codigo",
+      "value": "QA001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Sistema - Health Check (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve status ok', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.status).to.eql('ok');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "02. Clientes - Listar clientes (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve un arreglo JSON', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes"]
+        }
+      }
+    },
+    {
+      "name": "03. Clientes - Crear cliente válido (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Devuelve id y sede creada', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('id');",
+              "    pm.expect(json.sedes).to.be.an('array').with.lengthOf(1);",
+              "    pm.collectionVariables.set('cliente_id', String(json.id));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"razon_social\": \"Cliente QA Prueba SAS\",\n  \"nit\": \"{{cliente_nit}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"qa.prueba@example.com\",\n  \"nombre_contacto\": \"Tester QA\",\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede principal QA\",\n      \"direccion\": \"Calle Prueba 123\",\n      \"telefono\": \"3001234567\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes"]
+        }
+      }
+    },
+    {
+      "name": "04. Clientes - Crear NIT duplicado (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 409 Conflict', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Usa estructura estándar de error conflict', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.error.codigo).to.eql('conflict');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"razon_social\": \"Cliente QA Duplicado SAS\",\n  \"nit\": \"{{cliente_nit}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"duplicado@example.com\",\n  \"nombre_contacto\": \"Tester QA\",\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede principal\",\n      \"direccion\": \"Calle Prueba 456\",\n      \"telefono\": \"3001234567\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes"]
+        }
+      }
+    },
+    {
+      "name": "05. Clientes - Crear con correo inválido (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 422 Unprocessable Entity', function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Usa estructura estándar validation_error', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.error.codigo).to.eql('validation_error');",
+              "    pm.expect(json.error.detalles).to.be.an('array').that.is.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"razon_social\": \"Cliente QA Inválido\",\n  \"nit\": \"999888777-9\",\n  \"correo\": \"correo-invalido\",\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede principal\",\n      \"direccion\": \"Calle Error 1\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes"]
+        }
+      }
+    },
+    {
+      "name": "06. Clientes - Consultar cliente por ID (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve el cliente creado', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(String(json.id)).to.eql(pm.collectionVariables.get('cliente_id'));",
+              "    pm.expect(json.nit).to.eql(pm.collectionVariables.get('cliente_nit'));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes/{{cliente_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes", "{{cliente_id}}"]
+        }
+      }
+    },
+    {
+      "name": "07. Clientes - Consultar ID inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Usa estructura estándar not_found', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.error.codigo).to.eql('not_found');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes/999999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes", "999999"]
+        }
+      }
+    },
+    {
+      "name": "08. Clientes - Reemplazar cliente PUT (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Actualiza razón social', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.razon_social).to.eql('Cliente QA Actualizado SAS');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"razon_social\": \"Cliente QA Actualizado SAS\",\n  \"nit\": \"{{cliente_nit}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"qa.prueba@example.com\",\n  \"nombre_contacto\": \"Tester QA\",\n  \"sedes\": [\n    {\n      \"nombre\": \"Sede principal QA\",\n      \"direccion\": \"Calle Actualizada 456\",\n      \"telefono\": \"3001234567\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes/{{cliente_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes", "{{cliente_id}}"]
+        }
+      }
+    },
+    {
+      "name": "09. Clientes - Actualización parcial PATCH (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Actualiza teléfono y limpia correo con null', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.telefono).to.eql('3009998888');",
+              "    pm.expect(json.correo).to.eql('');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telefono\": \"3009998888\",\n  \"correo\": null\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes/{{cliente_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes", "{{cliente_id}}"]
+        }
+      }
+    },
+    {
+      "name": "10. Clientes - Eliminar cliente QA (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/clientes/{{cliente_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "clientes", "{{cliente_id}}"]
+        }
+      }
+    },
+    {
+      "name": "11. Productos - Crear producto QA (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Devuelve producto con id y código normalizado', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property('id');",
+              "    pm.expect(json.codigo).to.eql(pm.collectionVariables.get('producto_codigo'));",
+              "    pm.collectionVariables.set('producto_id', String(json.id));",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"{{producto_codigo}}\",\n  \"nombre\": \"Empanada QA Prueba\",\n  \"precio\": 4000,\n  \"dias_vencimiento\": 30\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "productos"]
+        }
+      }
+    },
+    {
+      "name": "12. Productos - Listar productos (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve arreglo JSON', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "productos"]
+        }
+      }
+    },
+    {
+      "name": "13. Productos - Actualizar precio PUT (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Actualiza el precio correctamente', function () {",
+              "    pm.expect(pm.response.json().precio).to.eql(4500);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"{{producto_codigo}}\",\n  \"nombre\": \"Empanada QA Prueba Editada\",\n  \"precio\": 4500,\n  \"dias_vencimiento\": 30\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{producto_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "productos", "{{producto_id}}"]
+        }
+      }
+    },
+    {
+      "name": "14. Productos - Eliminar producto QA (204)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{producto_id}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "productos", "{{producto_id}}"]
+        }
+      }
+    },
+    {
+      "name": "15. Producciones - Listar producciones (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve arreglo JSON', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/producciones",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "producciones"]
+        }
+      }
+    },
+    {
+      "name": "16. Inventario - Listar lotes (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Responde 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Devuelve arreglo JSON', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/inventario/lotes",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "inventario", "lotes"]
+        }
+      }
+    }
+  ]
+}
